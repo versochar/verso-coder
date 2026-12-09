@@ -52,55 +52,53 @@ kısıtlanabilir (`plugin/perms/<id>` geçersiz kılma).
 `resources/plugins/`: `echo.js` (v1), `selam.js` (durum + giriş + sayaç),
 `notal.js` (quickPick + dosya + görünüm). İlk açılışta klasöre kopyalanırlar.
 
-## Mağaza eklentileri (kayıtta)
+## Kayıttaki eklentiler (34)
 
-| Eklenti | Ne yapar | İzinler |
-|---|---|---|
-| Markdown Önizleme (`md`) | `.md` → HTML görünüm | `fs.read`, `ui` |
-| JSON Bakımı (`json`) | doğrula + pretty-print | `fs.read`, `fs.write`, `ui` |
-| CSV Tablo (`csv`) | `.csv` → tablo görünüm | `fs.read`, `ui` |
-| Kod Sayacı (`kodsay`) | satır/kod/yorum/boş + işlev | `fs.read`, `ui` |
-| Lorem Üretici (`lorem`) | paragraf üretir, dosyaya ekler | `fs.read`, `fs.write`, `ui` |
-| Çeviri (`ceviri`) | EN↔TR (ücretsiz API) | `net`, `ui` |
-| Hava Durumu (`hava`) | 3 günlük tahmin (ücretsiz API) | `net`, `ui` |
-| Git Hızlı Komut (`githizli`) | status/log/diff → terminal | `ui` |
-| Çalışma Alanı Notları (`notlar`) | dosyasız notlar (proje başına) | `ui` |
-| Pastel Temalar (`pastel`) | 3 tema (galeriye düşer) | `ui` |
+Resmi kayıt: `github.com/versochar/verso-coder-plugins`. Güncel açıklama ve
+izinler kayıttaki `index.json` dosyasındadır; kısa özet (tümü 1.1.0):
 
-Davranış denetimleri: `tests/test_plugins.cpp` (62 kontrol; ağ gerektiren
-iki eklenti yükleme + kayıt denetimiyle sınırlı).
+| Eklenti | Kimlik | Ne yapar | İzinler |
+|---|---|---|---|
+| Boşluk Temizleyici | `bosluktemiz` | Sondaki boşlukları temizler; Markdown satır sonlarını korur, kaydetmede otomatik. | events, fs.read, fs.write, ui |
+| Çeviri | `ceviri` | EN↔TR çeviri: uzun metni parçalar, önbellekler, kota hatasını açıklar. | net, ui |
+| C Header Guard | `cheader` | Başlığa #ifndef muhafızı ya da #pragma once ekler; önizleme sunar. | fs.read, fs.write, ui |
+| C++ Modernleştirici | `cppmodern` | NULL→nullptr, typedef→using, throw()→noexcept; dizgi/yorumlara dokunmaz. | fs.read, fs.write, ui |
+| CSS Renk Değişkeni | `cssrenk` | CSS renklerini :root değişkenine çıkarır; yorumları ve #id seçicilerini korur. | fs.read, fs.write, ui |
+| CSV Tablo | `csv` | CSV tablo: RFC 4180, otomatik ayırıcı, büyük dosya sınırı ve sayı hizalaması. | fs.read, ui |
+| Echo | `echo` | En küçük örnek eklenti: mesajı biçimleyip döndürür. | ui |
+| Git Hızlı Komut | `githizli` | Git komutları: durum, log, dal, stash, dosya farkı/blame; risklide onay ister. | ui |
+| Gitignore Üretici | `gitignore` | Dile göre .gitignore üretir; ağ yoksa yerel yedek şablon, mevcuda ekleme seçeneği. | fs.write, net, ui, fs.read |
+| Hava Durumu | `hava` | 5 günlük hava durumu: şehir listesi, 10 dk önbellek, tablo görünümü. | net, ui |
+| HTML Araçları | `html` | HTML etiket denetimi (script/style atlanır) + HTML5 iskelet + rapor görünümü. | fs.read, fs.write, ui |
+| Import Düzenleyici | `importlar` | Import sıralayıcı: Python stdlib/üçüncü taraf/yerel grupları, JS göreli ayrımı. | fs.read, fs.write, ui |
+| Java Getter Setter | `javags` | Java getter/setter üretici: var olanı atlar, final alanlara setter yazmaz. | fs.read, fs.write, ui |
+| JS Arrow Dönüştürücü | `jsarrow` | Anonim function→ok işlevi; this/arguments kullananlar korunur, önizleme sunar. | fs.read, fs.write, ui |
+| JSON Bakımı | `json` | JSON doğrula/düzenle/küçült/sırala + satır-sütunlu hata ve renkli ağaç görünümü. | fs.read, fs.write, ui |
+| JS var Dönüştürücü | `jsvar` | var→const/let: kapsam içinde yeniden atamayı izler, yorum/dizgileri atlar. | fs.read, fs.write, ui |
+| Karmaşıklık Ölçer | `karmasiklik` | Çok dilli siklotomik karmaşıklık; işlev bazında skor, risk ve iç içe derinlik. | fs.read, ui |
+| Kelime Sayacı | `kelime` | Kelime/satır/paragraf/tekil kelime/karakter ve tahmini okuma süresi. | fs.read, ui |
+| Kod Sayacı | `kodsay` | Kod istatistiği: kod/yorum/boş, işlev/sınıf, blok yorum ve Python üçlü dizgi. | fs.read, ui |
+| Log Avcısı | `logavcisi` | Çok dilli debug artıklarını bulur, onayla siler; yorum satırlarını saymaz. | fs.read, fs.write, ui |
+| Lorem Üretici | `lorem` | Lorem üretici: klasik/Türkçe/yazılım sözlükleri, paragraf ya da cümle. | fs.read, fs.write, ui |
+| Markdown Önizleme | `md` | Markdown önizleme: başlık, tablo, kod, alıntı, görev listesi, güvenli bağlantı. | fs.read, ui |
+| Model Üretici | `modeluret` | JSON→C++/Python/TS/Go model; iç içe dizi/nesne/null, kaynağı ezmez. | fs.read, fs.write, ui |
+| Hızlı Not | `notal` | Hızlı not: Markdown dosyasına tür+tarih ekler, yol ayarlanabilir, tablo görünümü. | fs.read, fs.write, ui |
+| Çalışma Alanı Notları | `notlar` | Çalışma alanı notları: ekle/düzenle/sil/tamamla/ara/dışa aktar; JSON saklama. | ui, fs.write |
+| Pastel Temalar | `pastel` | 6 pastel tema (koyu, açık, kontrast, deniz, orman, gün batımı). | ui |
+| Python Docstring | `pydoc` | Python docstring: eksikleri bulur, tip ve argümanlarla Google-stili iskelet ekler. | fs.read, fs.write, ui |
+| Python f-string | `pyfstring` | % ve .format() → f-string; biçim belirteçleri çevrilir, önizleme sunar. | fs.read, fs.write, ui |
+| Regex Deneme | `regex` | Regex tahtası: bayraklar, vurgulu görünüm, değiştirme önizlemesi. | ui |
+| REST İstemcisi | `rest` | GET isteği: JSON güzelleştirme, son yanıtı önbelleğe alıp görünümde açar. | net, ui |
+| Selam Durumu | `selam` | Örnek eklenti: saate göre selam, kalıcı sayaç, sıfırlama ve görünüm. | ui |
+| Snippet Kitaplığı | `snippet` | Snippet kitaplığı: kaydet/listele/ekle/sil/düzenle/ara/dışa aktar + görünüm. | fs.read, fs.write, ui |
+| TODO Paneli | `todo` | TODO/FIXME/HACK/BUG/NOTE tarar; proje çapında tarama, Problems ve panel görünümü. | events, fs.read, ui |
+| Web Önizleme | `webizle` | HTML önizleme: göreli CSS/JS ve @import içeriklerini özyinelemeli gömer. | fs.read, ui |
 
-## Geliştirici eklentileri (kayıtta)
-
-| Eklenti | Ne yapar | İzinler |
-|---|---|---|
-| Log Avcısı (`logavcisi`) | debug artığı tara + toplu sil | `fs.read`, `fs.write`, `ui` |
-| TODO Paneli (`todo`) | TODO tara, kaydetmede otomatik | `fs.read`, `ui`, `events` |
-| Import Düzenleyici (`importlar`) | Python/JS import sırala | `fs.read`, `fs.write`, `ui` |
-| Model Üretici (`modeluret`) | JSON→C++ struct/dataclass/TS | `fs.read`, `fs.write`, `ui` |
-| Boşluk Temizleyici (`bosluktemiz`) | sondaki boşluk, kaydetmede otomatik | `fs.read`, `fs.write`, `ui`, `events` |
-| Karmaşıklık Ölçer (`karmasiklik`) | işlev skoru, riskliyi bildir | `fs.read`, `ui` |
-| REST İstemcisi (`rest`) | GET denetimi + görünüm | `net`, `ui` |
-| Regex Deneme (`regex`) | kalıp tahtası (saf JS) | `ui` |
-| Gitignore Üretici (`gitignore`) | dile göre `.gitignore` | `net`, `fs.write`, `ui` |
-| Snippet Kitaplığı (`snippet`) | adlı parçalar, dosyaya ekle | `fs.read`, `fs.write`, `ui` |
-
-## Dil eklentileri + web (kayıtta)
-
-| Eklenti | Ne yapar | İzinler |
-|---|---|---|
-| Python Docstring (`pydoc`) | eksik docstring + iskelet | `fs.read`, `fs.write`, `ui` |
-| Python f-string (`pyfstring`) | `%`/`.format()` → f-string | `fs.read`, `fs.write`, `ui` |
-| C Header Guard (`cheader`) | `#ifndef` muhafızı | `fs.read`, `fs.write`, `ui` |
-| C++ Modernleştirici (`cppmodern`) | `nullptr`, `using` | `fs.read`, `fs.write`, `ui` |
-| Java Getter Setter (`javags`) | alanlardan üretir | `fs.read`, `fs.write`, `ui` |
-| HTML Araçları (`html`) | etiket denetimi + iskelet | `fs.read`, `fs.write`, `ui` |
-| CSS Renk Değişkeni (`cssrenk`) | renkleri `:root`'a çıkar | `fs.read`, `fs.write`, `ui` |
-| JS var Dönüştürücü (`jsvar`) | `const`/`let` | `fs.read`, `fs.write`, `ui` |
-| JS Arrow Dönüştürücü (`jsarrow`) | ok işlevi | `fs.read`, `fs.write`, `ui` |
-| Web Önizleme (`webizle`) | HTML + gömülü CSS/JS | `fs.read`, `ui` |
-
-Denetimler: `tests/test_plugins2.cpp` (102 kontrol).
+İşlevsel test: kayıt deposundaki `tools/qjs_check` (QJSEngine + sahte `verso`
+API'si) her eklentiyi yükler, temel komut ve görünüm senaryolarını çalıştırır;
+CI'da `tools/validate.py` ile birlikte koşar. Uygulamanın kendi örnek
+eklentileri ayrıca `tests/test_plugins.cpp` ve `tests/test_plugins2.cpp` ile
+denetlenir.
 
 ## Mağaza (kayıt deposu)
 

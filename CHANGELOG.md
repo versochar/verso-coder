@@ -1,5 +1,12 @@
 # Verso Coder — Değişiklik Günlüğü
 
+## 0.3.5 (2026-12-09)
+- Sade durum çubuğu: ikincil çipler "⋯" menüsünde; tercih kalıcı.
+- MainWindow 10 konu bazlı çeviri birimine bölündü; CollabController çıkarıldı.
+- LeakWatch ölçümü glibc/ASan altında düzeltildi; 38/38 test (ASan+UBSan dahil).
+- Eklenti deposu: 34 eklenti 1.1.0, kayıt doğrulaması ve işlevsel test.
+- CI: derleme+test ve ASan/UBSan iş akışları.
+
 ## 1.4.0 — Stage 19-22 (2026-09-26)
 - Canlı işbirliği (WebSocket host/peer, imleç + metin + terminal paylaşımı)
 - Görev zinciri (`dependsOn` topolojik sıra, `${input:}` genişletme, problemMatcher)

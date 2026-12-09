@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 3.16)
-project(verso-coder VERSION 1.0.0 LANGUAGES CXX)
+# Tek dogruluk kaynagi: depo kokundeki VERSION dosyasi.
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" VERSO_VERSION_RAW)
+string(STRIP "${VERSO_VERSION_RAW}" VERSO_VERSION)
+project(verso-coder VERSION ${VERSO_VERSION} LANGUAGES CXX)
+
+configure_file(src/core/Version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/Version.h @ONLY)
+include_directories(${CMAKE_CURRENT_BINARY_DIR}/generated)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -881,6 +887,9 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
 # --- Stage 8: kurulum / dağıtım ---
 include(GNUInstallDirs)
 enable_testing()
+# Sürüm tek kaynaktan mı geliyor? (VERSION ↔ README/CHANGELOG/appdata/PKGBUILD)
+add_test(NAME version_consistency
+         COMMAND ${CMAKE_COMMAND} -P ${CMAKE_SOURCE_DIR}/tools/check-version.cmake)
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/resources
         DESTINATION ${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME})

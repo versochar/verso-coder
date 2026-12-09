@@ -1,0 +1,3 @@
+#pragma once
+// CMake VERSION dosyasindan uretilir (configure_file) - elle duzenlemeyin.
+#define VERSO_VERSION "@PROJECT_VERSION@"

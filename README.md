@@ -2,7 +2,7 @@
 
 Yerel öncelikli, Qt6 ile yazılmış hızlı kod editörü. Sekmeli editör, LSP, Git, uzak geliştirme ve **çok sağlayıcılı yapay zekâ** (yerel Ollama'dan buluta) tek uygulamada.
 
-Sürüm 0.3.4 · MIT lisansı · Linux (AppImage/pacman) · Windows · macOS (Apple Silicon)
+Sürüm 0.3.5 · MIT lisansı · Linux (AppImage/pacman) · Windows · macOS (Apple Silicon)
 
 ## Kurulum
 
@@ -26,6 +26,7 @@ sudo pacman -Sy verso-coder
 - Çoklu imleç, kod katlama, snippet'ler, akıllı seçim, hunk bazlı diff
 - Büyük dosya kipi (2 MB üstü renksiz, 8 MB üstü salt-okunur)
 - Komut paleti (`Ctrl+Shift+P`), hızlı dosya açma (`Ctrl+P`), Zen modu (F11)
+- Sade durum çubuğu: ikincil çipler tek bir `⋯` menüsünde (isteğe bağlı)
 - 10+ tema, tema galerisi, AI ile tema üretme, renk körü modları, yüksek kontrast teması
 - Türkçe/İngilizce arayüz, ilk-çalıştırma sihirbazı
 

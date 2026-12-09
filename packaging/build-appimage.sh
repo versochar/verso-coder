@@ -6,8 +6,8 @@ set -euo pipefail
 BUILD_DIR="${1:-build}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APPDIR="$ROOT/$BUILD_DIR/AppDir"
-VERSION="$(sed -n 's/.*version().*return "\([0-9.]*\)".*/\1/p' "$ROOT/src/core/AboutInfo.cpp" | head -1)"
-VERSION="${VERSION:-1.0.0}"
+VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION" 2>/dev/null)"
+VERSION="${VERSION:-0.0.0}"
 
 echo "==> Derleniyor ($BUILD_DIR)"
 cmake -S "$ROOT" -B "$ROOT/$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release

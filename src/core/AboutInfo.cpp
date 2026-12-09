@@ -1,10 +1,11 @@
 #include "AboutInfo.h"
+#include "Version.h"
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStringList>
 #include <QtGlobal>
 
-QString AboutInfo::version() { return "0.3.4"; }
+QString AboutInfo::version() { return QStringLiteral(VERSO_VERSION); }
 QString AboutInfo::appName() { return "Verso Coder"; }
 
 QString AboutInfo::buildInfo() {
@@ -23,6 +24,10 @@ QString AboutInfo::buildInfo() {
 
 QString AboutInfo::changelog() {
     return QString(
+        "0.3.5\n"
+        "  • Sade durum çubuğu: ikincil çipler ⋯ menüsünde\n"
+        "  • MainWindow konu bazlı dosyalara bölündü; işbirliği ayrı denetleyici\n"
+        "  • Eklenti deposu 34 eklenti 1.1.0 + kayıt doğrulama ve işlevsel test\n"
         "0.3.4\n"
         "  • Pardus/Debian 12 uyumu: Linux derlemesi eski tabana alındı\n"
         "    (glibc ≤2.35; 2.38 isteyen gömülü kütüphaneler bitti)\n"

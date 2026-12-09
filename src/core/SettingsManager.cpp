@@ -1,4 +1,5 @@
 #include "SettingsManager.h"
+#include "Version.h"
 #include <QDir>
 #include <QSettings>
 
@@ -50,7 +51,7 @@ AppSettings SettingsManager::load() const {
     s.contextMode   = q.value("ai/contextMode", "file").toString();
     s.activeProfile = q.value("ai/activeProfile", "default").toString();
     s.profilesJson  = q.value("ai/profiles", "[]").toString();
-    s.version           = q.value("app/version", "1.0.0").toString();
+    s.version           = q.value("app/version", QStringLiteral(VERSO_VERSION)).toString();
     s.m_firstRun        = q.value("app/firstRun", true).toBool();
     s.newFileTemplate   = q.value("editor/fileTemplate", true).toBool();
     s.editorFontFamily  = q.value("editor/fontFamily", "").toString();
