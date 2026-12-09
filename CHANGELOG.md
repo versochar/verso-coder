@@ -3,7 +3,10 @@
 ## 0.3.5 (2026-12-09)
 - Sade durum çubuğu: ikincil çipler "⋯" menüsünde; tercih kalıcı.
 - MainWindow 10 konu bazlı çeviri birimine bölündü; CollabController çıkarıldı.
-- LeakWatch ölçümü glibc/ASan altında düzeltildi; 38/38 test (ASan+UBSan dahil).
+- LeakWatch ölçümü glibc/ASan altında düzeltildi; 39/39 test (ASan+UBSan dahil).
+- Uzun git/clang-format işlemleri asenkron; arayüz donmuyor.
+- Include tekrarı ortak başlığa alındı, Qt başlıkları için PCH eklendi.
+- Oturumun disk tarafı SessionStore'a ayrıldı.
 - Eklenti deposu: 34 eklenti 1.1.0, kayıt doğrulaması ve işlevsel test.
 - CI: derleme+test ve ASan/UBSan iş akışları.
 

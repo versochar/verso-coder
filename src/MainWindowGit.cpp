@@ -2,215 +2,16 @@
 // Davranis degismedi: yalnizca MainWindow.cpp'den tasindi.
 
 #include "MainWindow.h"
-#include <QJsonObject>
-#include "core/AboutInfo.h"
-#include "core/BackupManager.h"
-#include "core/Commands.h"
-#include "core/GitIgnore.h"
-#include "core/KeymapPresets.h"
-#include "core/LanguageManager.h"
-#include "core/LspClient.h"
-#include "core/OllamaClient.h"
-#include "core/ai/AiProfiles.h"
-#include "core/ai/AiRunner.h"
-#include "core/ai/ProviderHealth.h"
-#include "core/ai/ProviderPrefs.h"
-#include "core/ai/UsageLedger.h"
-#include "core/ai/SecretStore.h"
-#include "core/SshSession.h"
-#include "core/PortForwarder.h"
-#include "core/RemoteFileSystem.h"
-#include "core/RemoteTaskRunner.h"
-#include "core/TaskRunner.h"
-#include "core/LocalHistory.h"
-#include "core/FoldingRanges.h"
-#include "core/PasteTransform.h"
-#include "core/SnippetEngine.h"
-#include "core/WordComplete.h"
-#include "core/AutoPairs.h"
-#include "core/LspTransport.h"
-#include "core/GitRunner.h"
-#include "core/LanguageSupport.h"
-#include "core/ClipboardRing.h"
-#include "core/PerfMonitor.h"
-#include "core/ProjectSessions.h"
-#include "core/SettingsManager.h"
-#include "core/SettingsIO.h"
-#include "core/ShortcutCheck.h"
-#include "core/SpellChecker.h"
-#include "core/Spelling.h"
-#include "core/StartupArgs.h"
-#include "core/ThemeManager.h"
-#include "core/UpdateChecker.h"
-#include "core/AppUpdater.h"
-#include <QProgressDialog>
-#include "core/ThemeStore.h"
-#include "core/IconTheme.h"
-#include "core/Animator.h"
-#include "core/AutoTheme.h"
-#include "core/Density.h"
-#include "core/DiffGutter.h"
-#include "core/HoverCard.h"
-#include "core/LayoutPresets.h"
-#include "core/ProfileStore.h"
-#include "core/SearchMarks.h"
-#include "core/BreakpointStore.h"
-#include "core/CallHierarchyTree.h"
-#include "core/ContextBudget.h"
-#include "core/CommitMsg.h"
-#include "core/DocGen.h"
-#include "core/GhostCompletion.h"
-#include "core/ai/AiRunner.h"
-#include "core/InlineEdit.h"
-#include "core/PromptLibrary.h"
-#include "core/TestGen.h"
-#include "core/CodeActionList.h"
-#include "core/CompletionList.h"
-#include "core/GcovParser.h"
-#include "core/GdbDriver.h"
-#include "core/InlayHintList.h"
-#include "core/LaunchConfig.h"
-#include "core/LocationSet.h"
-#include "core/ProblemMatcher.h"
-#include "core/SemanticTokens.h"
-#include "core/SignatureHelp.h"
-#include "core/SymbolTree.h"
-#include "core/TestDiscovery.h"
-#include "core/TestParser.h"
-#include "core/TextEdits.h"
-#include "core/ThemeStore.h"
-#include "core/ToastManager.h"
-#include "core/UiMetrics.h"
-#include "core/UiProfile.h"
-#include "core/TrashManager.h"
-#include "core/Typography.h"
-#include "core/WorkspaceConfig.h"
-#include "widgets/CallHierarchyDialog.h"
-#include "widgets/CompletionPopup.h"
-#include "widgets/DebugPanel.h"
-#include "widgets/PortForwardPanel.h"
-#include "widgets/PromptLibraryDialog.h"
-#include "widgets/OutlinePanel.h"
-#include "widgets/RemoteConnectDialog.h"
-#include "widgets/RemoteExplorer.h"
-#include "widgets/RemoteTerminal.h"
-#include "widgets/SnippetDialog.h"
-#include "widgets/TimelinePanel.h"
-#include "widgets/ReferencesDialog.h"
-#include "widgets/RenamePreviewDialog.h"
-#include "widgets/SymbolPickerDialog.h"
-#include "widgets/TestExplorer.h"
-#include "widgets/AiPanel.h"
-#include "widgets/ApplyEditDialog.h"
-#include "widgets/BreadcrumbBar.h"
-#include "widgets/CodeEditor.h"
-#include "widgets/EditorFindBar.h"
-#include "widgets/ThemeEditorDialog.h"
-#include "widgets/TitleBar.h"
-#include "widgets/CommandPalette.h"
-#include "widgets/CompareDialog.h"
-#include "widgets/DiagnosticsDialog.h"
-#include "widgets/DiffDialog.h"
-#include "widgets/ExplorerPanel.h"
-#include "widgets/GitPanel.h"
-#include "widgets/GitTools.h"
-#include "widgets/Minimap.h"
-#include "widgets/ProblemsPanel.h"
-#include "widgets/QuickOpenDialog.h"
-#include "widgets/SearchPanel.h"
-#include "widgets/SettingsDialog.h"
-#include "widgets/TaskPanel.h"
-#include "widgets/TerminalPanel.h"
-#include "widgets/ThemeGalleryDialog.h"
-#include "widgets/NewFileDialog.h"
-#include "widgets/FirstRunDialog.h"
-#include "widgets/ShortcutDialog.h"
-#include "widgets/SymbolSearchDialog.h"
-#include "widgets/BookmarkDialog.h"
-#include "widgets/MarkdownPreviewDialog.h"
-#include "widgets/ImageViewerDialog.h"
-#include "widgets/HexViewDialog.h"
-#include "widgets/GitHistoryDialog.h"
-#include "widgets/GitTagsDialog.h"
-#include "widgets/WorktreeDialog.h"
-#include "widgets/PluginManagerDialog.h"
-#include "widgets/PluginSidePanel.h"
-#include "widgets/PluginStoreDialog.h"
-#include "widgets/NewProjectDialog.h"
-#include "widgets/ClipboardDialog.h"
-#include "widgets/MergeEditorDialog.h"
-#include "core/SshConfig.h"
-#include "widgets/GitTagsDialog.h"
-#include "widgets/MetricsDialog.h"
-#include "widgets/BulkRenameDialog.h"
-#include "core/ExternalTools.h"
-#include "core/MacroRecorder.h"
-#include "core/PromptVars.h"
-#include "core/WorkspaceSymbols.h"
-#include "core/PluginEngine.h"
-#include "core/CollabSession.h"
-#include "core/VersoPaths.h"
-#include <QDesktopServices>
-#include "widgets/WelcomeView.h"
-#include "widgets/TodoPanel.h"
-#include <QApplication>
-#include <QClipboard>
-#include <QCloseEvent>
-#include <QCoreApplication>
-#include <QEvent>
-#include <QMenu>
-#include <QDir>
-#include <QDirIterator>
-#include <QDockWidget>
-#include <QFileDialog>
-#include <QFontDialog>
-#include <QFontInfo>
-#include <QFutureWatcher>
-#include <QHelpEvent>
-#include <QtConcurrent>
-#include "core/PluginStore.h"
-#include <QColorDialog>
-#include <QDateTime>
-#include <QTemporaryFile>
-#include <QTextBrowser>
-#include <QFileInfo>
-#include <QFile>
-#include <QHBoxLayout>
-#include <QInputDialog>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QLabel>
-#include <QMenuBar>
-#include <QMessageBox>
-#include <QMimeData>
-#include <QMouseEvent>
-#include <QProcess>
-#include <QPushButton>
-#include <QStandardPaths>
-#include <QSplitter>
-#include <QStyleHints>
-#include <QTabBar>
-#include <QTime>
-#include <QStackedWidget>
-#include <QStatusBar>
-#include <QSignalBlocker>
-#include <QTabWidget>
-#include <QTimer>
-#include <QToolTip>
-#include <QVBoxLayout>
-#include <utility>
+#include "MainWindowIncludes.h"
 
-#include "MainWindowShared.h"
-#include "MainWindowShared.h"
 
 // Stage 25: staged diff'e AI kod incelemesi
 void MainWindow::reviewStagedDiff() {
     if (m_root.isEmpty()) return;
-    QProcess git;
-    git.setWorkingDirectory(m_root);
-    git.start("git", {"diff", "--cached", "--no-color"});
-    if (!git.waitForFinished(8000)) { toast(3, "git diff zaman aşımı"); return; }
-    const QString diff = QString::fromUtf8(git.readAllStandardOutput()).trimmed();
+    runProcessAsync("git", {"diff", "--cached", "--no-color"}, m_root,
+                    [this](int code, const QString& out, const QString&) {
+        if (code != 0) { toast(3, "git diff zaman aşımı"); return; }
+        const QString diff = out.trimmed();
     if (diff.isEmpty()) { toast(0, "Staged değişiklik yok (önce Stage yapın)"); return; }
     askAiTask(int(AiTask::Review), "Titiz kod inceleme asistanı. Kısa, maddeli, Türkçe yaz.",
           "Aşağıdaki staged diff'i incele: hata riski, kenar durumları, stil. "
@@ -220,6 +21,7 @@ void MainWindow::reviewStagedDiff() {
               else m_status->setText("İnceleme hazır — AI paneline bakın");
               Q_UNUSED(reply);
           });
+    });
 }
 
 void MainWindow::refreshGitBranch() {
@@ -245,48 +47,47 @@ void MainWindow::refreshGitBranch() {
 }
 
 // --- Stage 6: git diff görüntüleme ---
-void MainWindow::diffPath(const QString& path) {
-    QProcess p(this);
-    p.setWorkingDirectory(m_root);
-    p.start("git", {"rev-parse", "--show-toplevel"});
-    p.waitForFinished(3000);
-    QString top = QString::fromUtf8(p.readAllStandardOutput()).trimmed();
-    if (p.exitCode() != 0 || top.isEmpty()) {
-        m_status->setText("Git deposu bulunamadı.");
-        return;
-    }
-    QString rel = QDir(top).relativeFilePath(path);
-    p.start("git", {"diff", "--no-color", "--no-ext-diff", "--", rel});
-    p.waitForFinished(8000);
-    QString diff = QString::fromUtf8(p.readAllStandardOutput());
-    if (diff.trimmed().isEmpty()) {
-        // staged'a karşı da dene, yoksa HEAD'e göre
-        p.start("git", {"diff", "--no-color", "--cached", "--", rel});
-        p.waitForFinished(8000);
-        diff = QString::fromUtf8(p.readAllStandardOutput());
-    }
-    if (diff.trimmed().isEmpty()) {
-        m_status->setText("Fark yok: " + rel);
-        return;
-    }
-    DiffDialog d(this);
+static void repoDiffGoster(QWidget* ebeveyn, GitPanel* panel, const QString& top,
+                           const QString& rel, const QString& diff) {
+    DiffDialog d(ebeveyn);
     d.setRepoDiff(top, diff, diff.contains("+++ b/"));
     d.exec();
-    m_git->refresh();
+    if (panel) panel->refresh();
 }
 
-void MainWindow::diffExternal(const QString& fileA, const QString& fileB, const QString& title) {
-    QProcess p(this);
-    p.start("git", {"diff", "--no-color", "--no-index", "--", fileA, fileB});
-    p.waitForFinished(15000);
-    QString diff = QString::fromUtf8(p.readAllStandardOutput());
-    if (diff.trimmed().isEmpty()) {
-        m_status->setText("Fark yok.");
-        return;
-    }
-    DiffDialog d(this);
-    d.setExternalDiff(diff, title);
-    d.exec();
+void MainWindow::diffPath(const QString& path) {
+    runProcessAsync("git", {"rev-parse", "--show-toplevel"}, m_root,
+                    [this, path](int code, const QString& out, const QString&) {
+        const QString top = out.trimmed();
+        if (code != 0 || top.isEmpty()) {
+            m_status->setText("Git deposu bulunamadı.");
+            return;
+        }
+        const QString rel = QDir(top).relativeFilePath(path);
+        runProcessAsync("git", {"diff", "--no-color", "--no-ext-diff", "--", rel}, m_root,
+                        [this, top, rel](int, const QString& d1, const QString&) {
+            if (!d1.trimmed().isEmpty()) { repoDiffGoster(this, m_git, top, rel, d1); return; }
+            runProcessAsync("git", {"diff", "--no-color", "--cached", "--", rel}, m_root,
+                            [this, top, rel](int, const QString& d2, const QString&) {
+                if (d2.trimmed().isEmpty()) {
+                    m_status->setText("Fark yok: " + rel);
+                    return;
+                }
+                repoDiffGoster(this, m_git, top, rel, d2);
+            });
+        });
+    });
+}
+
+void MainWindow::diffExternal(const QString& fileA, const QString& fileB,
+                              const QString& title) {
+    runProcessAsync("git", {"diff", "--no-color", "--no-index", "--", fileA, fileB},
+                    QString(), [this, title](int, const QString& out, const QString&) {
+        if (out.trimmed().isEmpty()) { m_status->setText("Fark yok."); return; }
+        DiffDialog d(this);
+        d.setExternalDiff(out, title);
+        d.exec();
+    });
 }
 
 void MainWindow::onPathRenamed(const QString& oldPath, const QString& newPath) {

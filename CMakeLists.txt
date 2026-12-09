@@ -110,6 +110,7 @@ set(SOURCES
     src/core/GitIgnore.cpp
     src/core/TrashManager.cpp
     src/core/ProjectSessions.cpp
+    src/core/SessionStore.cpp
     src/core/FileIcons.cpp
     src/core/AgentTools.cpp
     src/core/PathGuard.cpp
@@ -558,6 +559,8 @@ if(LIBSSH2_FOUND)
     target_link_libraries(${PROJECT_NAME} PRIVATE VersoSsh2)
 endif()
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets Qt6::Network Qt6::Concurrent Qt6::Svg Qt6::Qml Qt6::WebSockets VersoHunspell)
+# Ortak Qt basliklarini her ceviri biriminde yeniden ayristirmayi onler.
+target_precompile_headers(${PROJECT_NAME} PRIVATE src/QtPch.h)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     # Stage 31: çökme izinde sembol adları (backtrace_symbols)
     target_link_options(${PROJECT_NAME} PRIVATE "LINKER:--export-dynamic")
@@ -1047,6 +1050,7 @@ if(Qt6Test_FOUND)
     add_executable(test_ui_smoke tests/ui/test_ui_smoke.cpp ${VERSO_UI_SOURCES})
     target_include_directories(test_ui_smoke PRIVATE src)
     target_link_libraries(test_ui_smoke PRIVATE Qt6::Core Qt6::Widgets Qt6::Network Qt6::Concurrent Qt6::Svg Qt6::Qml Qt6::WebSockets Qt6::Test VersoHunspell)
+    target_precompile_headers(test_ui_smoke PRIVATE src/QtPch.h)
     target_include_directories(test_ui_smoke PRIVATE ${HUNSPELL_INCLUDE_DIRS})
     if(LIBSSH2_FOUND)
         target_link_libraries(test_ui_smoke PRIVATE VersoSsh2)

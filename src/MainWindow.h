@@ -339,6 +339,12 @@ private:
     };
     void checkWorkspaceTrust();
     bool requireTrusted(const QString& what);
+    // Uzun suren QProcess islerini arayuzu dondurmadan calistirir.
+    // done(exitCode, stdout, stderr) bir kez cagrilir; `girdi` varsa stdin'e yazilir.
+    void runProcessAsync(const QString& program, const QStringList& args,
+                         const QString& workDir,
+                         std::function<void(int, const QString&, const QString&)> done,
+                         const QByteArray& girdi = QByteArray());
     bool m_trusted = true;
     void applyBmMarks(CodeEditor* e);
     void toggleBookmark();
