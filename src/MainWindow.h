@@ -20,7 +20,7 @@
 #include "core/TestParser.h"
 #include <QLabel>
 #include <QMainWindow>
-class CollabSession;
+class CollabController;
 #include <QMap>
 #include <QFileSystemWatcher>
 #include <QPointer>
@@ -549,19 +549,8 @@ private:
     DocSession m_lastSavedSession; // Stage 50-debug: gereksiz disk yazmayı atla
     class AiRunner* m_ghostRunner = nullptr;    // Stage 37: hayalet tamamlama koşucusu
     class SecretStore* m_secrets = nullptr;     // Stage 37: anahtar kasası
-    // Stage 49: birlikte çalışma
-    class CollabSession* m_collab = nullptr;
-    bool m_collabApplying = false;
-    QTimer* m_collabCursorTimer = nullptr;
-    CollabSession* collab();
-    QStringList collabPeers() const;
-    void collabHost();
-    void collabJoin();
-    void collabLeave();
-    void renderPeerCursors();
-    void applyCollabText(const QString& text, const QString& from);
-    void publishCollabEdit();
-    void publishCollabCursor();
+    // Stage 49: birlikte çalışma (mantık core/CollabController'da)
+    class CollabController* m_collabCtl = nullptr;
     QTimer* m_ghostTimer = nullptr;
     int m_ghostReq = 0;
     QString m_ghostPrefix;

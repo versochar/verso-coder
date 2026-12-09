@@ -2,6 +2,7 @@
 // Davranis degismedi: yalnizca MainWindow.cpp'den tasindi.
 
 #include "MainWindow.h"
+#include "core/CollabController.h"
 #include <QJsonObject>
 #include "core/AboutInfo.h"
 #include "core/BackupManager.h"
@@ -417,18 +418,7 @@ CodeEditor* MainWindow::addEditorTab(CodeEditor* e, const QString& title,
     removeWelcome(target); // Stage 10: dosya açılınca karşılama ekranı kalkar
     connect(e, &QPlainTextEdit::cursorPositionChanged, this, &MainWindow::updateCursorStatus);
     // Stage 49: birlikte çalışma yayını (imleç kısık, metin anında)
-    connect(e, &QPlainTextEdit::textChanged, this, &MainWindow::publishCollabEdit);
-    connect(e, &QPlainTextEdit::cursorPositionChanged, this, [this]() {
-        if (!m_collabCursorTimer) {
-            m_collabCursorTimer = new QTimer(this);
-            m_collabCursorTimer->setSingleShot(true);
-            m_collabCursorTimer->setInterval(500);
-            connect(m_collabCursorTimer, &QTimer::timeout, this,
-                    &MainWindow::publishCollabCursor);
-        }
-        if (m_collab && m_collab->isActive() && !m_collabCursorTimer->isActive())
-            m_collabCursorTimer->start();
-    });
+    m_collabCtl->attachEditor(e);
     connect(e, &QPlainTextEdit::textChanged, this, &MainWindow::updateCursorStatus);
     connect(e, &QPlainTextEdit::textChanged, this, &MainWindow::updateBreadcrumb);
     connect(e, &QPlainTextEdit::textChanged, this, [this, e]() { pushDocToLsp(e, false); });

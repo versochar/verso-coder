@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "core/CollabController.h"
 #include <QJsonObject>
 #include "core/AboutInfo.h"
 #include "core/BackupManager.h"
@@ -211,6 +212,13 @@ MainWindow::~MainWindow() {
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     AppSettings s = SettingsManager::instance().load();
     LanguageManager::instance().setLanguage(s.language);
+    // Stage 49: isbirligi denetleyicisi (UI geri cagirmalari enjekte edilir)
+    m_collabCtl = new CollabController(
+        {[this](int t, const QString& m) { toast(t, m); },
+         [this](const QString& t) { if (m_status) m_status->setText(t); },
+         [this]() -> CodeEditor* { return currentEditor(); },
+         [this]() -> QWidget* { return this; }},
+        this);
     // Stage 9: tipografi + accent → token hattı
     TypographySettings typo;
     typo.uiFamily = s.uiFontFamily;
@@ -305,9 +313,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     mkAct("edit.organizeImports", "Importları Düzenle", [this]() { runCommand("edit.organizeImports"); });
     mkAct("git.history", "Dosya Geçmişi", [this]() { runCommand("git.history"); });
     // Stage 49: birlikte çalışma (yerel ağ, salt-davet; LAN güveni varsayılır)
-    mkAct("collab.host", "Birlikte Çalış: Oturum Barındır", [this]() { collabHost(); });
-    mkAct("collab.join", "Birlikte Çalış: Oturuma Katıl", [this]() { collabJoin(); });
-    mkAct("collab.leave", "Birlikte Çalış: Ayrıl", [this]() { collabLeave(); });
+    mkAct("collab.host", "Birlikte Çalış: Oturum Barındır", [this]() { m_collabCtl->host(); });
+    mkAct("collab.join", "Birlikte Çalış: Oturuma Katıl", [this]() { m_collabCtl->join(); });
+    mkAct("collab.leave", "Birlikte Çalış: Ayrıl", [this]() { m_collabCtl->leave(); });
     mkAct("git.tags", "Etiketler", [this]() { runCommand("git.tags"); });
     mkAct("git.worktree", "Çalışma Ağaçları...", [this]() { runCommand("git.worktree"); });
     mkAct("term.find", "Terminalde Bul", [this]() { runCommand("term.find"); });

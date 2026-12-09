@@ -92,7 +92,6 @@ set(SOURCES
     src/MainWindowPlugins.cpp
     src/MainWindowSession.cpp
     src/MainWindowGit.cpp
-    src/MainWindowCollab.cpp
     src/core/SettingsManager.cpp
     src/core/ThemeManager.cpp
     src/core/LanguageManager.cpp
@@ -196,6 +195,7 @@ set(SOURCES
     src/core/PluginEngine.cpp
     src/core/CollabMerge.cpp
     src/core/CollabSession.cpp
+    src/core/CollabController.cpp
     src/core/CollabCrypt.cpp
     src/core/GitVersionManager.cpp
     src/core/CacheCleaner.cpp

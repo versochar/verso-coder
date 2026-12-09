@@ -8,6 +8,17 @@
 #include <malloc.h>
 #endif
 
+// ASan altinda RSS tabanli sizinti olcumu anlamsizdir: sanitizer kendi
+// karantinasini ve golge bellegini tutar, rakam sisar. Boyle bir derlemede
+// LeakWatch "olculemiyor" der; sizintiyi zaten ASan yakalar.
+#if defined(__SANITIZE_ADDRESS__)
+#define VERSO_ASAN 1
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define VERSO_ASAN 1
+#endif
+#endif
+
 namespace {
 double g_thresholdKb = 64.0;
 }
@@ -60,6 +71,10 @@ void LeakWatch::tick() {
 
 LeakWatch::Result LeakWatch::result() const {
     Result r;
+#ifdef VERSO_ASAN
+    r.verdict = QStringLiteral("RSS ölçümü ASan altında anlamsız (ASan kendi raporlar)");
+    return r;
+#endif
     r.available = m_start > 0.0;
     r.iterations = m_iterations;
     r.startMb = m_start;
