@@ -4,6 +4,9 @@
 #include <QSettings>
 #include <QLocale>
 #include <QThread>
+#if defined(__GLIBC__) && !defined(__APPLE__)
+#include <malloc.h>
+#endif
 
 namespace {
 double g_thresholdKb = 64.0;
@@ -40,6 +43,12 @@ void LeakWatch::reset() {
 
 void LeakWatch::tick() {
     ++m_iterations;
+#if defined(__GLIBC__) && !defined(__APPLE__)
+    // glibc, serbest bırakılan büyük blokları arenada tutar; RSS hemen
+    // düşmez ve sızıntı yokken bile "her tur büyüyor" gibi görünür (yanlış
+    // pozitif). Ölçümden önce serbest sayfaları işletim sistemine geri ver.
+    malloc_trim(0);
+#endif
     m_prev = m_end;
     m_end = rssMb();
     if (m_end > m_peak) m_peak = m_end;

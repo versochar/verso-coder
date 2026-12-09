@@ -1,0 +1,66 @@
+# Verso Coder — sürekli tümleştirme.
+# Push ve pull request'lerde derler ve tüm ctest paketlerini çalıştırır.
+# İkinci iş: ASan + UBSan ile aynı testler (bellek/UB hatalarını yakalar).
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Qt kur
+        uses: jurplel/install-qt-action@v3
+        with:
+          version: "6.7.2"
+          modules: "qtwebsockets"
+      - name: Bağımlılıklar
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy libhunspell-dev libgl1-mesa-dev libssh2-1-dev libxcb-cursor0
+      - name: Yapılandır
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      - name: Derle
+        run: cmake --build build -j"$(nproc)"
+      - name: Test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build --output-on-failure
+
+  sanitizers:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Qt kur
+        uses: jurplel/install-qt-action@v3
+        with:
+          version: "6.7.2"
+          modules: "qtwebsockets"
+      - name: Bağımlılıklar
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy libhunspell-dev libgl1-mesa-dev libssh2-1-dev libxcb-cursor0
+      - name: Yapılandır (ASan + UBSan)
+        run: >
+          cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined"
+          -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+      - name: Derle
+        run: cmake --build build-asan -j"$(nproc)"
+      - name: Test
+        env:
+          QT_QPA_PLATFORM: offscreen
+          ASAN_OPTIONS: detect_leaks=0:abort_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --test-dir build-asan --output-on-failure

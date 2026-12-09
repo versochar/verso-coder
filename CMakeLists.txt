@@ -84,6 +84,15 @@ endif()
 set(SOURCES
     src/main.cpp
     src/MainWindow.cpp
+    src/MainWindowEditor.cpp
+    src/MainWindowLsp.cpp
+    src/MainWindowDebug.cpp
+    src/MainWindowAi.cpp
+    src/MainWindowRemote.cpp
+    src/MainWindowPlugins.cpp
+    src/MainWindowSession.cpp
+    src/MainWindowGit.cpp
+    src/MainWindowCollab.cpp
     src/core/SettingsManager.cpp
     src/core/ThemeManager.cpp
     src/core/LanguageManager.cpp
