@@ -150,6 +150,8 @@ private slots:
     void applyProfile(const QString& name);
     void evaluateAutoTheme();   // zamanlayıcı + sistem sinyali
     void applyChips();
+    void toggleCompactStatus(); // Sade durum çubuğu aç/kapa
+    void showStatusMenu();      // Sade modda gizlenenlere erişim
     void applySidePages();
     void applyBottomOrder();
     void saveBottomOrder();
@@ -493,6 +495,7 @@ private:
     QLabel* m_chipEol = nullptr;
     QLabel* m_chipEnc = nullptr;
     QLabel* m_chipProfile = nullptr; // Stage 12: hızlı profil değiştirici
+    QLabel* m_chipMore = nullptr;    // Sade durum çubuğu: gizlenenler menüsü
     class TitleBar* m_titleBar = nullptr; // Stage 12
     QTimer* m_autoTimer = nullptr;        // Stage 12: otomatik tema
     GitIgnore* m_gitIgnore = nullptr;

@@ -115,6 +115,7 @@ AppSettings SettingsManager::load() const {
     s.chipLang       = q.value("ui/chipLang", true).toBool();
     s.chipEol        = q.value("ui/chipEol", true).toBool();
     s.chipEnc        = q.value("ui/chipEnc", true).toBool();
+    s.compactStatus  = q.value("ui/compactStatus", false).toBool();
     s.sidePages      = q.value("ui/sidePages",
                                QStringList({"explorer", "search", "git", "ai", "problems"}))
                            .toStringList();
@@ -202,6 +203,7 @@ void SettingsManager::save(const AppSettings& s) const {
     q.setValue("ui/chipLang", s.chipLang);
     q.setValue("ui/chipEol", s.chipEol);
     q.setValue("ui/chipEnc", s.chipEnc);
+    q.setValue("ui/compactStatus", s.compactStatus);
     q.setValue("ui/sidePages", s.sidePages);
     q.setValue("ui/bottomOrder", s.bottomOrder);
     q.setValue("ui/activeUiProfile", s.activeUiProfile);

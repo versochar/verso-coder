@@ -182,7 +182,8 @@ void UiSmokeTest::mainWindow_runsCommandsWithoutWarning() {
     const QStringList ids = {"file.new", "edit.toggleEol", "edit.toggleComment",
                              "view.bookmarks", "view.markdownPreview", "view.radar",
                              "file.projectNotes", "file.copyPath", "view.zen", "view.zen",
-                             "view.minimap", "view.terminal"};
+                             "view.minimap", "view.terminal",
+                             "view.compactStatus", "view.compactStatus"};
     for (const QString& id : ids) {
         QAction* a = m_win->findChild<QAction*>(id);
         QVERIFY2(a, qPrintable(QString("komut eylemi yok: %1").arg(id)));

@@ -8,7 +8,7 @@ const char* UiProfile::profileFormatVersion() { return "1"; }
 QStringList UiProfile::visualKeys() {
     return {"theme", "accentColor", "uiFontFamily", "uiFontSize", "editorFontSize",
             "lineHeight", "letterSpacing", "ligatures", "cursorWidth", "lineHighlightOn",
-            "reducedMotion", "layoutPreset"};
+            "reducedMotion", "layoutPreset", "compactStatus"};
 }
 
 QString UiProfile::exportJson(const AppSettings& s) {
@@ -27,6 +27,7 @@ QString UiProfile::exportJson(const AppSettings& s) {
     o["lineHighlightOn"] = s.lineHighlightOn;
     o["reducedMotion"] = s.reducedMotion;
     o["layoutPreset"] = s.layoutPreset;
+    o["compactStatus"] = s.compactStatus;
     return QString::fromUtf8(QJsonDocument(o).toJson(QJsonDocument::Indented));
 }
 
@@ -73,6 +74,7 @@ bool UiProfile::applyJson(AppSettings& s, const QString& json) {
     readBool(o, "lineHighlightOn", t.lineHighlightOn);
     readBool(o, "reducedMotion", t.reducedMotion);
     readStr(o, "layoutPreset", t.layoutPreset);
+    readBool(o, "compactStatus", t.compactStatus);
 
     // sınır clamp'leri
     t.uiFontSize = qBound(9, t.uiFontSize, 20);

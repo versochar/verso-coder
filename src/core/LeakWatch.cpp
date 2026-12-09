@@ -29,6 +29,9 @@ LeakWatch::LeakWatch(const QString& label, int iterations)
 }
 
 double LeakWatch::rssMb() {
+#ifdef VERSO_ASAN
+    return 0.0; // ASan karantinası RSS'i anlamsız kılar
+#endif
     // Linux: /proc/self/statm (sayfa × sayfa boyutu) — hızlı ve ayrıcalıksız
     QFile f(QStringLiteral("/proc/self/statm"));
     if (!f.open(QIODevice::ReadOnly)) return 0.0;
@@ -71,15 +74,21 @@ void LeakWatch::tick() {
 
 LeakWatch::Result LeakWatch::result() const {
     Result r;
-#ifdef VERSO_ASAN
-    r.verdict = QStringLiteral("RSS ölçümü ASan altında anlamsız (ASan kendi raporlar)");
-    return r;
-#endif
     r.available = m_start > 0.0;
     r.iterations = m_iterations;
     r.startMb = m_start;
     r.peakMb = m_peak;
     r.endMb = m_end;
+    if (m_iterations == 0) {
+        r.verdict = QStringLiteral("ölçüm yok");
+        return r;
+    }
+#ifdef VERSO_ASAN
+    // RSS ASan altında anlamsız; alanlar dolu kalsın ki çağıran karar verebilsin.
+    r.available = false;
+    r.verdict = QStringLiteral("RSS ölçülemiyor: ASan altında anlamsız (ASan kendi raporlar)");
+    return r;
+#endif
     if (!r.available) {
         r.verdict = QStringLiteral("RSS ölçülemiyor (bu sistemde /proc yok)");
         return r;

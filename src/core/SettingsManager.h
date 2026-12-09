@@ -84,6 +84,7 @@ struct AppSettings {
     bool    chipLang = true;
     bool    chipEol = true;
     bool    chipEnc = true;
+    bool    compactStatus = false; // ikincil durum çiplerini tek hamlede gizle
     QStringList sidePages = {"explorer", "search", "git", "ai", "problems"};
     QStringList bottomOrder;          // boş = varsayılan sıra
     QString activeUiProfile;          // Stage 12: etkin görünüm profili ("": yok)

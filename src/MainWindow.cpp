@@ -418,6 +418,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     mkAct("view.problems", "Sorunlar Panelini Aç", [this]() { runCommand("view.problems"); });
     mkAct("file.settings", "Ayarlar", [this]() { runCommand("file.settings"); });
     mkAct("view.zen", "Zen Modu (geçiş)", [this]() { runCommand("view.zen"); });
+    mkAct("view.compactStatus", "Sade Durum Çubuğu (geçiş)",
+          [this]() { runCommand("view.compactStatus"); });
     mkAct("view.zoomIn", "Yakınlaştır", [this]() { runCommand("view.zoomIn"); });
     mkAct("view.zoomOut", "Uzaklaştır", [this]() { runCommand("view.zoomOut"); });
     mkAct("view.zoomReset", "Yakınlaştırmayı Sıfırla", [this]() { runCommand("view.zoomReset"); });
@@ -1017,6 +1019,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_chipProvider->setText("AI: —");
     m_chipRag = makeChip("RAG indeksleme durumu", QString()); // Stage 40
     m_chipRag->setVisible(false);
+    m_chipMore = makeChip("Gizlenen durum öğeleri", QString());
+    m_chipMore->setText("⋯");
+    m_chipMore->setProperty("cmd", QStringLiteral("view.statusMenu"));
+    m_chipMore->setVisible(false);
     m_chipProvider->setProperty("cmd", QStringLiteral("ai.provider"));
     statusBar()->addWidget(m_status, 1);
     statusBar()->addPermanentWidget(m_chipGit);
@@ -1030,6 +1036,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     statusBar()->addPermanentWidget(m_chipAi); // Stage 25
     statusBar()->addPermanentWidget(m_chipProvider); // Stage 37
     statusBar()->addPermanentWidget(m_chipRag); // Stage 40
+    statusBar()->addPermanentWidget(m_chipMore); // Sade mod: gizlenenler
     m_chipEol->setText("LF");
     m_chipEnc->setText("UTF-8");
 
@@ -1632,6 +1639,7 @@ bool MainWindow::dispatchCmd2(const QString& id) {
     else if (id == "file.settings") openSettings();
     // Stage 10: mikro-etkileşim
     else if (id == "view.zen") toggleZen();
+    else if (id == "view.compactStatus") toggleCompactStatus();
     else if (id == "view.zoomIn") zoom(+1);
     else if (id == "view.zoomOut") zoom(-1);
     else if (id == "view.zoomReset") zoom(0);
@@ -2195,6 +2203,7 @@ bool MainWindow::eventFilter(QObject* o, QEvent* e) {
         if (auto* l = qobject_cast<QLabel*>(o)) {
             const QString cmd = l->property("cmd").toString();
             if (cmd == QLatin1String("ai.provider")) { showProviderMenu(); return true; }
+            if (cmd == QLatin1String("view.statusMenu")) { showStatusMenu(); return true; }
             if (!cmd.isEmpty()) { runCommand(cmd); return true; }
         }
     // Stage 26: hata ayıklamada değişken hover balonu
@@ -2691,13 +2700,46 @@ void MainWindow::evaluateAutoTheme() {
 
 void MainWindow::applyChips() {
     AppSettings s = SettingsManager::instance().load();
+    const bool c = s.compactStatus;
     if (m_chipGit) m_chipGit->setVisible(s.chipGit);
     if (m_chipProblems) m_chipProblems->setVisible(s.chipProblems);
     if (m_cursorLabel) m_cursorLabel->setVisible(s.chipCursor);
     if (m_chipLang) m_chipLang->setVisible(s.chipLang);
-    if (m_chipEol) m_chipEol->setVisible(s.chipEol);
-    if (m_chipEnc) m_chipEnc->setVisible(s.chipEnc);
+    if (m_chipEol) m_chipEol->setVisible(!c && s.chipEol);
+    if (m_chipEnc) m_chipEnc->setVisible(!c && s.chipEnc);
+    // Sade mod: ikincil çipler gizlenir, hepsi "⋯" menüsünde erişilebilir kalır.
+    if (m_chipGrid) m_chipGrid->setVisible(!c);
+    if (m_chipProfile) m_chipProfile->setVisible(!c);
+    if (m_chipAi) m_chipAi->setVisible(!c);
+    if (m_chipProvider) m_chipProvider->setVisible(!c);
+    if (m_chipMore) m_chipMore->setVisible(c);
     updateProfileChip();
+}
+
+void MainWindow::toggleCompactStatus() {
+    AppSettings s = SettingsManager::instance().load();
+    s.compactStatus = !s.compactStatus;
+    SettingsManager::instance().save(s);
+    applyChips();
+    toast(0, s.compactStatus ? "Sade durum çubuğu açık — ayrıntılar ⋯ menüsünde"
+                            : "Sade durum çubuğu kapalı");
+}
+
+void MainWindow::showStatusMenu() {
+    QMenu menu(this);
+    menu.addAction(QString("Satır sonu: %1").arg(m_chipEol ? m_chipEol->text() : "?"),
+                   [this]() { toggleEol(); });
+    menu.addAction(QString("Kodlama: %1").arg(m_chipEnc ? m_chipEnc->text() : "?"),
+                   [this]() { showEncodingInfo(); });
+    if (m_chipGrid) {
+        QAction* g = menu.addAction("Izgara: " + m_chipGrid->text());
+        g->setEnabled(false);
+    }
+    menu.addAction("Görünüm profili...", [this]() { showProfileMenu(); });
+    menu.addAction("AI sağlayıcı...", [this]() { showProviderMenu(); });
+    menu.addSeparator();
+    menu.addAction("Sade durum çubuğunu kapat", [this]() { toggleCompactStatus(); });
+    menu.exec(QCursor::pos());
 }
 
 void MainWindow::applySidePages() {
