@@ -15,6 +15,10 @@ class Minimap : public QWidget {
 public:
     explicit Minimap(QWidget* parent = nullptr);
     void setEditor(QPlainTextEdit* editor);
+    // Kullanici ac/kapa durumu (editor degisse de korunur)
+    void setUserVisible(bool on);
+    // Yüzen katmanin kalici ebeveyni (sekme alani); editör silinince yasar.
+    void setHost(QWidget* host);
 
     // Satır metninden çubuk rengi (test edilebilir saf mantık)
     static QColor lineColor(const QString& line, const ThemeTokens& tk);
@@ -31,6 +35,7 @@ protected:
     void mouseMoveEvent(QMouseEvent* e) override;
     void leaveEvent(QEvent* e) override;
     void resizeEvent(QResizeEvent* e) override; // Stage 21
+    bool eventFilter(QObject* o, QEvent* e) override; // editor viewport boyutu
 
 private slots:
     void scheduleUpdate();
@@ -40,7 +45,11 @@ private:
     void scrollTo(double frac);
     void scrollToLine(int line0); // Stage 21: satır-merkezli atlama
     int lineAtY(int y) const;
+    void yerles(); // editor viewportunun sagina yapistir
     QPlainTextEdit* m_editor = nullptr;
+    QWidget* m_izlenen = nullptr; // event filter takili viewport
+    QWidget* m_host = nullptr;    // kalici ebeveyn (editorRow)
+    bool m_kullanici = true;     // aksiyondan gelen gorunurluk
     QMap<int, char> m_diff;     // 1-based
     QList<int> m_search;        // 0-based satırlar
     int m_searchCur = -1;

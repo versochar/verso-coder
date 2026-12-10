@@ -71,7 +71,7 @@ public:
     void applyEditorSettings(int fontSize, int tabWidth);
     void applyLineHeight(double lineHeight); // Stage 9
     void refreshTheme();                     // Stage 9: tema/accent değişimi
-    bool checkExternalChanged() const;
+    bool checkExternalChanged(); // mtime degisse de icerik ayniysa sahte alarm vermez
     bool reloadFromDisk();
     int cursorOffset() const;
     void setCursorOffset(int pos);

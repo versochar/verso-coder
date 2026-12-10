@@ -1,5 +1,6 @@
 #pragma once
 #include <QObject>
+#include <QPointer>
 #include <QString>
 
 class QLabel;
@@ -7,6 +8,7 @@ class QLayoutItem;
 class QTimer;
 class QVBoxLayout;
 class QWidget;
+class QFrame;
 
 // Stage 10: toast bildirimleri — sağ altta yığılan, otomatik kaybolan,
 // animasyonlu (azaltılmış hareket destekli) kısa mesajlar.
@@ -31,6 +33,10 @@ public:
     // Test/erişilebilirlik: tüm toast'ları hemen kapat
     void dismissAll();
 
+private:
+    void goster(ToastType type, const QString& message, int ms);
+    void sonraki();
+
 private slots:
     void onHostResized();
 
@@ -42,4 +48,8 @@ private:
     QStringList m_history;
     QVBoxLayout* m_lay = nullptr;
     QTimer* m_relayout = nullptr;
+    // Aynı anda tek toast: küçük pencerede üst üste binmesin, sırayla gelsin.
+    struct Bekleyen { ToastType tur; QString mesaj; int ms; };
+    QList<Bekleyen> m_kuyruk;
+    QPointer<QFrame> m_aktif;
 };

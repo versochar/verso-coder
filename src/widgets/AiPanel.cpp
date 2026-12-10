@@ -8,6 +8,8 @@
 #include "../core/ai/UsageLedger.h"
 #include "../core/ProjectHealth.h"
 #include "../core/SettingsManager.h"
+#include "../core/IconTheme.h"
+#include "../core/ThemeManager.h"
 #include "AgentPanelDialog.h"
 #include "ApplyEditDialog.h"
 #include "ModelArenaDialog.h"
@@ -33,6 +35,7 @@
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QTextBrowser>
+#include <QToolBar>
 #include <QVBoxLayout>
 #include <QtConcurrent>
 #include <memory>
@@ -152,41 +155,40 @@ AiPanel::AiPanel(QWidget* parent) : QWidget(parent) {
             QDesktopServices::openUrl(url);
     });
 
-    // Hazır komutlar
-    auto* qRow = new QHBoxLayout();
-    auto* bExplain = new QPushButton("Açıkla", this);
-    auto* bFix = new QPushButton("Düzelt", this);
-    auto* bTest = new QPushButton("Test yaz", this);
-    auto* bCommit = new QPushButton("Commit msg", this);
-    auto* bApply = new QPushButton("Dosyaya uygula", this);
-    bApply->setToolTip("Son AI yanıtındaki kod bloğunu diff onayıyla editöre uygula");
-    auto* bExport = new QPushButton("MD", this);
-    bExport->setToolTip("Sohbeti markdown olarak dışa aktar");
-    bExport->setFixedWidth(36);
-    connect(bExport, &QPushButton::clicked, this, &AiPanel::exportChatMarkdown);
-    auto* bCompare = new QPushButton("Karşılaştır", this);
-    bCompare->setToolTip("İki modelle karşılaştır (geçerli soru)");
-    connect(bCompare, &QPushButton::clicked, this, &AiPanel::sendCompare);
-    auto* bUndo = new QPushButton("Geri al", this);
-    bUndo->setToolTip("Son yanıtı geri al (dallan)");
-    connect(bUndo, &QPushButton::clicked, this, &AiPanel::undoLastAnswer);
-    // Stage 33: görsel ek / arena / dallar (sembol yerine yazı: fontlarda bozuk çıkıyordu)
-    auto* bImg = new QPushButton("Görsel", this);
-    bImg->setToolTip("Görsel ekle (vision destekli modeller için)");
-    connect(bImg, &QPushButton::clicked, this, &AiPanel::attachImages);
-    auto* bArena = new QPushButton("Arena", this);
-    bArena->setToolTip("Çok-modelli arena: aynı istemi modellere koştur");
-    connect(bArena, &QPushButton::clicked, this, &AiPanel::sendArena);
-    auto* bBranch = new QPushButton("Dallar", this);
-    bBranch->setToolTip("Sohbet dallanma ağacı");
-    connect(bBranch, &QPushButton::clicked, this, &AiPanel::showBranches);
-    for (auto* b : {bExplain, bFix, bTest, bCommit, bApply}) qRow->addWidget(b);
-    qRow->addWidget(bExport);
-    qRow->addWidget(bCompare);
-    qRow->addWidget(bUndo);
-    qRow->addWidget(bImg);
-    qRow->addWidget(bArena);
-    qRow->addWidget(bBranch);
+    // Hazır komutlar: ikon-only araç çubuğu. Dar panelde metin kırpılmaz;
+    // Qt taşan eylemleri ">>" menüsüne alır. Adlar tooltip'te görünür.
+    auto* qRow = new QVBoxLayout();
+    auto* bar = new QToolBar(this);
+    bar->setObjectName("aiActionBar");
+    bar->setMovable(false);
+    bar->setFloatable(false);
+    bar->setIconSize(QSize(16, 16));
+    bar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    const QColor ikonRenk = ThemeManager::instance().tokens().text;
+    auto eylem = [this, bar, ikonRenk](const QString& ikon, const QString& ad,
+                                      const QString& ipucu) -> QAction* {
+        QAction* a = bar->addAction(IconTheme::icon(ikon, ikonRenk, 16), ad);
+        a->setToolTip(ad + (ipucu.isEmpty() ? QString() : " — " + ipucu));
+        return a;
+    };
+    QAction* bExplain = eylem("ai", "Açıkla", "seçili kodu Türkçe açıkla");
+    QAction* bFix = eylem("file", "Düzelt", "hatayı bul ve düzelt");
+    QAction* bTest = eylem("tasks", "Test yaz", "birim test üret");
+    QAction* bCommit = eylem("git", "Commit msg", "staged diff'ten mesaj");
+    QAction* bApply = eylem("archive", "Dosyaya uygula", "son kod bloğunu diff onayıyla uygula");
+    QAction* bExport = eylem("file", "MD", "sohbeti markdown dışa aktar");
+    QAction* bCompare = eylem("search", "Karşılaştır", "iki modelle karşılaştır");
+    QAction* bUndo = eylem("clock", "Geri al", "son yanıtı geri al");
+    QAction* bImg = eylem("cloud", "Görsel", "görsel ekle (vision modelleri)");
+    QAction* bArena = eylem("plugins", "Arena", "çok-modelli arena");
+    QAction* bBranch = eylem("git", "Dallar", "sohbet dallanma ağacı");
+    connect(bExport, &QAction::triggered, this, &AiPanel::exportChatMarkdown);
+    connect(bCompare, &QAction::triggered, this, &AiPanel::sendCompare);
+    connect(bUndo, &QAction::triggered, this, &AiPanel::undoLastAnswer);
+    connect(bImg, &QAction::triggered, this, &AiPanel::attachImages);
+    connect(bArena, &QAction::triggered, this, &AiPanel::sendArena);
+    connect(bBranch, &QAction::triggered, this, &AiPanel::showBranches);
+    qRow->addWidget(bar);
 
     auto* row = new QHBoxLayout();
     m_input = new QLineEdit(this);
@@ -357,16 +359,16 @@ AiPanel::AiPanel(QWidget* parent) : QWidget(parent) {
         m_ragLabel->setText(QString("indeks: %1 dosya, %2 parça").arg(r.first).arg(r.second));
         if (m_ragProgress) m_ragProgress->clear(); // tamamlandı
     });
-    connect(bExplain, &QPushButton::clicked, this, [this]() {
+    connect(bExplain, &QAction::triggered, this, [this]() {
         send("Aşağıdaki kodu satır satır Türkçe açıkla:");
     });
-    connect(bFix, &QPushButton::clicked, this, [this]() {
+    connect(bFix, &QAction::triggered, this, [this]() {
         send("Aşağıdaki koddaki hatayı bul ve düzeltilmiş tam kodu ``` blok içinde ver:");
     });
-    connect(bTest, &QPushButton::clicked, this, [this]() {
+    connect(bTest, &QAction::triggered, this, [this]() {
         send("Aşağıdaki kod için birim test yaz, tam kodu ``` blok içinde ver:");
     });
-    connect(bCommit, &QPushButton::clicked, this, [this]() {
+    connect(bCommit, &QAction::triggered, this, [this]() {
         QString diff;
         emit stagedDiffRequested(diff);
         if (diff.isEmpty()) { m_view->append("<i>Staged değişiklik yok (önce Git panelinden Stage yap).</i>"); return; }
@@ -379,7 +381,7 @@ AiPanel::AiPanel(QWidget* parent) : QWidget(parent) {
                          diff.left(6000) + "\n```";
         beginAnswer(model, s, prompt);
     });
-    connect(bApply, &QPushButton::clicked, this, &AiPanel::applyLastCodeBlock);
+    connect(bApply, &QAction::triggered, this, &AiPanel::applyLastCodeBlock);
     connect(bHistSave, &QPushButton::clicked, this, &AiPanel::saveChat);
     connect(bHistClear, &QPushButton::clicked, this, [this]() {
         m_view->clear();

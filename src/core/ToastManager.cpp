@@ -60,24 +60,23 @@ void ToastManager::show(ToastType type, const QString& message, int ms) {
         m_history.prepend(h);
         while (m_history.size() > 50) m_history.removeLast();
     }
-
     // Aynı mesaj görünüyorsa: yenisini ekleme, süresini tazele
-    const auto toasts = m_overlay->findChildren<QFrame*>(QString(), Qt::FindDirectChildrenOnly);
-    for (QFrame* t : toasts) {
-        if (t->property("toastText").toString() == message) {
-            QTimer* life = t->findChild<QTimer*>();
-            if (life) life->start(ms);
-            return;
-        }
+    if (m_aktif && m_aktif->property("toastText").toString() == message) {
+        if (QTimer* life = m_aktif->findChild<QTimer*>()) life->start(ms);
+        return;
     }
-    // En fazla 4 toast: en eskisini at
-    while (toasts.size() >= 4 && toasts.size() > 0) {
-        QFrame* oldest = toasts.first();
-        oldest->hide();
-        oldest->deleteLater();
-        break;
+    // Kuyrukta aynı mesaj varsa yineleme
+    for (const Bekleyen& b : m_kuyruk)
+        if (b.mesaj == message) return;
+    if (m_aktif) {
+        // Üst üste binme yerine sıraya gir (küçük pencerede de okunur kalır)
+        if (m_kuyruk.size() < 20) m_kuyruk.append({type, message, ms});
+        return;
     }
+    goster(type, message, ms);
+}
 
+void ToastManager::goster(ToastType type, const QString& message, int ms) {
     auto* toast = new QFrame(m_overlay);
     toast->setObjectName("toast");
     toast->setProperty("severity", typeString(type));
@@ -93,6 +92,7 @@ void ToastManager::show(ToastType type, const QString& message, int ms) {
     text->setMaximumWidth(340);
     row->addWidget(dot);
     row->addWidget(text, 1);
+    m_aktif = toast;
 
     auto* life = new QTimer(toast);
     life->setSingleShot(true);
@@ -102,6 +102,8 @@ void ToastManager::show(ToastType type, const QString& message, int ms) {
             if (!guard) return;
             m_lay->removeWidget(guard);
             guard->deleteLater();
+            if (m_aktif == guard) m_aktif = nullptr;
+            QTimer::singleShot(120, this, [this]() { sonraki(); });
         });
     });
     m_lay->addWidget(toast);
@@ -110,7 +112,15 @@ void ToastManager::show(ToastType type, const QString& message, int ms) {
     life->start(ms);
 }
 
+void ToastManager::sonraki() {
+    if (m_aktif || m_kuyruk.isEmpty()) return;
+    const Bekleyen b = m_kuyruk.takeFirst();
+    goster(b.tur, b.mesaj, b.ms);
+}
+
 void ToastManager::dismissAll() {
+    m_kuyruk.clear();
+    m_aktif = nullptr;
     if (!m_overlay) return;
     const auto toasts = m_overlay->findChildren<QFrame*>(QString(), Qt::FindDirectChildrenOnly);
     for (QFrame* t : toasts) {

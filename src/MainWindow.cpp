@@ -551,7 +551,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_tabs2 = makeTabWidget(1);
     m_tabs2->setVisible(false);
     m_minimap = new Minimap(this);
-    connect(m_actMinimap, &QAction::toggled, m_minimap, &QWidget::setVisible);
+    m_minimap->hide(); // ilk editör açılınca viewport üstüne yerleşir
+    connect(m_actMinimap, &QAction::toggled, m_minimap, &Minimap::setUserVisible);
     connect(actCrumb, &QAction::toggled, m_crumb, &QWidget::setVisible);
     connect(m_crumb, &BreadcrumbBar::crumbClicked, this, [this](const QString& path) {
         if (QFileInfo(path).isFile()) openFile(path);
@@ -658,11 +659,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     leftLay->addWidget(m_sideWrap, 1);
 
     auto* editorRow = new QWidget(this);
+    m_minimap->setHost(editorRow); // yüzen minimap bu alanin ustunde kalir
     auto* editorRowLay = new QHBoxLayout(editorRow);
     editorRowLay->setContentsMargins(0, 0, 0, 0);
     editorRowLay->addWidget(m_tabs, 1);
     editorRowLay->addWidget(m_tabs2, 1);
-    editorRowLay->addWidget(m_minimap);
 
     auto* editorCol = new QWidget(this);
     auto* editorColLay = new QVBoxLayout(editorCol);

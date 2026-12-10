@@ -42,7 +42,12 @@ WelcomeView::WelcomeView(QWidget* parent) : QWidget(parent) {
     auto* scroll = new QScrollArea(this);
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
+    // Sayfa arka plani ana pencereden gelsin: kaydirma alani ve kartlar
+    // kendi taban rengini boyamasin (tema ile senkron kalsin).
+    scroll->setStyleSheet("QScrollArea { background: transparent; }");
+    scroll->viewport()->setStyleSheet("background: transparent;");
     auto* host = new QWidget(scroll);
+    host->setStyleSheet("background: transparent;");
     auto* lay = new QVBoxLayout(host);
     lay->setContentsMargins(48, 40, 48, 40);
     lay->setSpacing(18);

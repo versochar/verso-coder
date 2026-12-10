@@ -22,7 +22,7 @@ signals:
 
 protected:
     void paintEvent(QPaintEvent*) override;
-    void mouseDoubleClickEvent(QMouseEvent*) override;
+    void mousePressEvent(QMouseEvent*) override; // tek tık: anında uygula
 
 private:
     ThemeTokens m_t;

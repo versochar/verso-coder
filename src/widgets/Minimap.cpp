@@ -31,6 +31,38 @@ void Minimap::setDiagMarks(const QMap<int, int>& marks) {
     update();
 }
 
+void Minimap::setUserVisible(bool on) {
+    m_kullanici = on;
+    setVisible(on);
+}
+
+void Minimap::setHost(QWidget* host) {
+    if (m_host == host) return;
+    if (m_host) m_host->removeEventFilter(this);
+    m_host = host;
+    if (m_host) {
+        m_host->installEventFilter(this);
+        if (m_editor) {
+            setParent(m_host);
+            yerles();
+            setVisible(m_kullanici);
+            raise();
+        }
+    }
+}
+
+void Minimap::yerles() {
+    if (!m_host || !m_editor || !m_editor->viewport()) return;
+    const QRect vp(m_editor->viewport()->mapTo(m_host, QPoint(0, 0)),
+                   m_editor->viewport()->size());
+    setGeometry(vp.x() + vp.width() - width(), vp.y(), width(), vp.height());
+}
+
+bool Minimap::eventFilter(QObject* o, QEvent* e) {
+    if ((o == m_izlenen || o == m_host) && e->type() == QEvent::Resize) yerles();
+    return QWidget::eventFilter(o, e);
+}
+
 void Minimap::setEditor(QPlainTextEdit* editor) {
     if (m_editor) disconnect(m_editor, nullptr, this, nullptr);
     m_editor = editor;
@@ -39,6 +71,17 @@ void Minimap::setEditor(QPlainTextEdit* editor) {
     m_searchCur = -1;
     m_lensLine = -1;
     if (!m_editor) { update(); return; }
+    // Kod alaninin ustunde yüzen katman: ayri pencere/kenar yok, sabit konum.
+    QWidget* vp = m_editor->viewport();
+    if (m_izlenen != vp) {
+        if (m_izlenen) m_izlenen->removeEventFilter(this);
+        m_izlenen = vp;
+        vp->installEventFilter(this);
+    }
+    if (m_host && parentWidget() != m_host) setParent(m_host);
+    yerles();
+    raise();
+    setVisible(m_kullanici);
     // Editör silinirse sarkan göstericiyle boyama (çökme)
     connect(m_editor, &QObject::destroyed, this, [this]() {
         m_editor = nullptr;
@@ -80,7 +123,8 @@ QColor Minimap::lineColor(const QString& line, const ThemeTokens& tk) {
 void Minimap::paintEvent(QPaintEvent*) {
     QPainter p(this);
     const ThemeTokens tk = ThemeManager::instance().tokens();
-    p.fillRect(rect(), tk.gutterBg);
+    // Yari saydam: arkadaki kod "yüzen" katmandan hafifçe görünür.
+    p.fillRect(rect(), ThemeTokens::withAlphaF(tk.gutterBg, 0.88));
     if (!m_editor || !m_editor->document()) return;
     auto* doc = m_editor->document();
     int n = doc->blockCount();
@@ -156,29 +200,15 @@ void Minimap::paintEvent(QPaintEvent*) {
                        it.value() == 1 ? tk.error : tk.warning);
         }
     }
-    // Stage 11: hover büyüteci — gerçek metinle ~7 satırlık önizleme
+    // Fare üstündeyken: metin önizlemesi yerine yarı saydam kare.
+    // Tıklayınca ilgili satıra gidilir (mousePressEvent).
     if (m_lensLine >= 0 && m_lensLine < n) {
-        QFont lf("Consolas, monospace", 9);
-        p.setFont(lf);
-        QFontMetrics lfm(lf);
-        const int lo = qMax(0, m_lensLine - 3);
-        const int hi = qMin(n - 1, m_lensLine + 3);
-        const int lw = width() + 150; // sola taşan kutu
-        const int lx = qMax(0, width() - lw);
-        int ly = (int)(m_lensLine * h) - (m_lensLine - lo + 1) * (lfm.height() + 2) - 6;
-        ly = qBound(0, ly, qMax(0, height() - (hi - lo + 1) * (lfm.height() + 2) - 12));
-        const int lh = (hi - lo + 1) * (lfm.height() + 2) + 12;
-        p.fillRect(lx, ly, lw, lh, tk.surface);
-        p.setPen(tk.border);
-        p.drawRect(lx, ly, lw, lh);
-        int ty = ly + 8;
-        for (int ln = lo; ln <= hi; ++ln) {
-            QTextBlock lb = doc->findBlockByNumber(ln);
-            p.setPen(ln == m_lensLine ? tk.accent : tk.text);
-            p.drawText(lx + 8, ty, lw - 40, lfm.height() + 2, Qt::AlignLeft,
-                       QString("%1  %2").arg(ln + 1).arg(lb.text().left(60)));
-            ty += lfm.height() + 2;
-        }
+        const double hy = m_lensLine * h;
+        const double hh = qMax(barH + 4.0, h);
+        const QRectF kare(0, hy - hh / 2.0, width(), hh);
+        p.fillRect(kare, ThemeTokens::withAlphaF(tk.accent, 0.28));
+        p.setPen(QPen(ThemeTokens::withAlphaF(tk.accent, 0.75), 1));
+        p.drawRect(kare.adjusted(0.5, 0.5, -0.5, -0.5));
     }
 }
 

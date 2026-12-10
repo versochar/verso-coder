@@ -207,7 +207,7 @@ QString QssBuilder::build(const Input& in) {
              "QPushButton#emptyAction { color: %11; font-weight: bold; }\n")
              .arg(QString::number(qMax(18, in.typo.uiSize + 10)), t.textStrong.name(),
                   t.textDim.name(), t.text.name(), QString::number(qMax(9, in.typo.uiSize - 1)),
-                  t.surface.name(), t.border.name(), QString::number(rLg),
+                  t.bg.name(), t.border.name(), QString::number(rLg),
                   QString::number(r), ThemeTokens::css(ThemeTokens::withAlphaF(t.text, 0.06)),
                   t.dark ? ThemeTokens::mix(t.accent, t.textStrong, 0.6).name() : t.accent.name(),
                   t.surfaceAlt.name(),

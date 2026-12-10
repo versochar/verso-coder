@@ -304,11 +304,25 @@ void CodeEditor::refreshTheme() {
     update();
 }
 
-bool CodeEditor::checkExternalChanged() const {
+bool CodeEditor::checkExternalChanged() {
     if (m_path.isEmpty() || m_preview) return false;
     QFileInfo fi(m_path);
     if (!fi.exists()) return false;
-    return fi.lastModified() > m_lastMtime.addMSecs(500);
+    if (fi.lastModified() <= m_lastMtime.addMSecs(500)) return false;
+    // mtime degisti ama icerik ayni olabilir (touch, bosta yeniden yazim,
+    // eklentinin kaydetme sonrasi dosyayi tekrar yazmasi). Icerik ayniysa
+    // kullaniciya sahte "degisiklik var" bildirimi gosterme.
+    QFile f(m_path);
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    QString disk = QString::fromUtf8(f.readAll());
+    QString bellek = toPlainText();
+    disk.replace("\r\n", "\n").replace('\r', '\n');
+    bellek.replace("\r\n", "\n").replace('\r', '\n');
+    if (disk == bellek) {
+        m_lastMtime = fi.lastModified(); // bir daha okumaya gerek kalmasin
+        return false;
+    }
+    return true;
 }
 
 bool CodeEditor::reloadFromDisk() {

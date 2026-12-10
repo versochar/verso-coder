@@ -94,8 +94,8 @@ void ThemeCard::paintEvent(QPaintEvent*) {
                Qt::AlignHCenter, m_t.name);
 }
 
-void ThemeCard::mouseDoubleClickEvent(QMouseEvent*) {
-    emit activated(m_t.name);
+void ThemeCard::mousePressEvent(QMouseEvent* e) {
+    if (e->button() == Qt::LeftButton) emit activated(m_t.name);
 }
 
 // ---------- ThemeGalleryDialog ----------
