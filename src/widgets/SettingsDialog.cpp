@@ -65,6 +65,15 @@ SettingsDialog::SettingsDialog(QWidget* parent) : QDialog(parent) {
     m_theme = new QComboBox(general);
     m_theme->addItems(ThemeManager::instance().availableThemes());
     m_theme->setCurrentText(s.theme);
+    // Kaydetmeyi beklemeden secilen tema hemen uygulanir.
+    connect(m_theme, &QComboBox::currentTextChanged, this, [](const QString& t) {
+        if (t.isEmpty()) return;
+        AppSettings st = SettingsManager::instance().load();
+        if (st.theme == t) return;
+        st.theme = t;
+        SettingsManager::instance().save(st);
+        ThemeManager::instance().apply(t);
+    });
     m_themeImport = new QPushButton("QSS İçe Aktar...", general);
     m_themeImport->setToolTip("Özel .qss dosyası seç (custom tema olarak kaydedilir)");
     connect(m_themeImport, &QPushButton::clicked, this, [this]() {

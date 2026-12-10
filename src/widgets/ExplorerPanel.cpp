@@ -58,9 +58,6 @@ ExplorerPanel::ExplorerPanel(QWidget* parent) : QWidget(parent) {
     m_tree->setDragDropMode(QAbstractItemView::InternalMove);
     m_tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
     m_tree->setEditTriggers(QAbstractItemView::NoEditTriggers); // yeniden adlandırma diyalogla
-    // Seçim/vurgu satırın tamamını (dal girintisi dahil) tek parça boyasın;
-    // aksi hâlde dosya adının solunda ayrı bir bölüm varmış gibi görünüyor.
-    m_tree->setStyleSheet("QTreeView { show-decoration-selected: 1; }");
 
     lay->addWidget(openBtn);
     lay->addWidget(m_tree, 1);

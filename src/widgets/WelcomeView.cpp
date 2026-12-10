@@ -12,6 +12,12 @@
 #include <QScrollArea>
 #include <QVBoxLayout>
 
+// Butonun icindeki etiketler fareyi yutmasin: :hover tum butonu boyar.
+static void fareyiGecir(QWidget* w) {
+    const auto cocuklar = w->findChildren<QWidget*>();
+    for (QWidget* c : cocuklar) c->setAttribute(Qt::WA_TransparentForMouseEvents);
+}
+
 // Stage 20: sağdan "…" ile kısalan etiket (uzun alt yazılar kartı germesin)
 class ElideLabel : public QLabel {
 public:
@@ -119,6 +125,7 @@ QWidget* WelcomeView::buildQuickActions() {
         // her temada ulaşamayabilir → kod garantisi)
         b->installEventFilter(this);
         // QPushButton boyut ipucunu iç düzenden almaz → içeriğe göre sabitle
+        fareyiGecir(b);
         b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         b->setMinimumSize(row->totalSizeHint());
         rows->addWidget(b);
@@ -211,6 +218,7 @@ void WelcomeView::setRecentProjects(const QStringList& dirs) {
         row->addStretch(1);
         row->addWidget(path);
         connect(b, &QPushButton::clicked, this, [this, d]() { emit projectRequested(d); });
+        fareyiGecir(b);
         b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         b->setMinimumSize(row->totalSizeHint());
         m_projectsHost->addWidget(b);
@@ -286,6 +294,7 @@ void WelcomeView::setRecentFiles(const QStringList& files) {
         row->addStretch(1);
         row->addWidget(path);
         connect(b, &QPushButton::clicked, this, [this, f]() { emit fileRequested(f); });
+        fareyiGecir(b);
         b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         b->setMinimumSize(row->totalSizeHint());
         m_recentsHost->addWidget(b);

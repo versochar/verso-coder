@@ -123,8 +123,9 @@ QColor Minimap::lineColor(const QString& line, const ThemeTokens& tk) {
 void Minimap::paintEvent(QPaintEvent*) {
     QPainter p(this);
     const ThemeTokens tk = ThemeManager::instance().tokens();
-    // Yari saydam: arkadaki kod "yüzen" katmandan hafifçe görünür.
-    p.fillRect(rect(), ThemeTokens::withAlphaF(tk.gutterBg, 0.88));
+    // VS Code gibi: minimap zemini opak, ustunde yalnizca viewport kaydiricisi
+    // yari saydam durur (iki katman ust uste binmez).
+    p.fillRect(rect(), tk.gutterBg);
     if (!m_editor || !m_editor->document()) return;
     auto* doc = m_editor->document();
     int n = doc->blockCount();
@@ -168,9 +169,11 @@ void Minimap::paintEvent(QPaintEvent*) {
     if (total > 0) {
         double y = (double)sb->value() / total * height();
         double vh = (double)sb->pageStep() / total * height();
-        p.setPen(tk.accent);
-        p.setBrush(ThemeTokens::withAlphaF(tk.accent, 0.16));
-        p.drawRect(QRectF(1, y, width() - 2, qMax(12.0, vh)));
+        // Kenarsiz, tek katmanli kaydirici (hover'da biraz belirginlesir)
+        p.setPen(Qt::NoPen);
+        p.setBrush(ThemeTokens::withAlphaF(tk.textStrong,
+                                          underMouse() ? 0.22 : 0.14));
+        p.drawRect(QRectF(0, y, width(), qMax(12.0, vh)));
     }
     // Stage 11: git diff işaretleri (sol kenar şeridi)
     if (!m_diff.isEmpty()) {
@@ -200,16 +203,7 @@ void Minimap::paintEvent(QPaintEvent*) {
                        it.value() == 1 ? tk.error : tk.warning);
         }
     }
-    // Fare üstündeyken: metin önizlemesi yerine yarı saydam kare.
-    // Tıklayınca ilgili satıra gidilir (mousePressEvent).
-    if (m_lensLine >= 0 && m_lensLine < n) {
-        const double hy = m_lensLine * h;
-        const double hh = qMax(barH + 4.0, h);
-        const QRectF kare(0, hy - hh / 2.0, width(), hh);
-        p.fillRect(kare, ThemeTokens::withAlphaF(tk.accent, 0.28));
-        p.setPen(QPen(ThemeTokens::withAlphaF(tk.accent, 0.75), 1));
-        p.drawRect(kare.adjusted(0.5, 0.5, -0.5, -0.5));
-    }
+    // Hover karesi yok: VS Code da yalnizca viewport kaydiricisini gosterir.
 }
 
 int Minimap::lineAtY(int y) const {
