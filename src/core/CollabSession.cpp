@@ -71,21 +71,26 @@ void CollabSession::onWsError(QAbstractSocket::SocketError err) {
 }
 
 void CollabSession::leave() {
-    if (m_client) {
-        m_client->close();
-        m_client->deleteLater();
-        m_client = nullptr;
+    // close() sinyalleri eszamanli calistirabilir ve leave()'i yeniden
+    // cagirabilir; isaretcileri kapatmadan once sahiplenip temizle.
+    QWebSocket* istemci = m_client;
+    m_client = nullptr;
+    const QList<QWebSocket*> sunguler = m_socks;
+    m_socks.clear();
+    m_sockUser.clear();
+    QWebSocketServer* sunucu = m_server;
+    m_server = nullptr;
+    if (istemci) {
+        istemci->close();
+        istemci->deleteLater();
     }
-    for (QWebSocket* s : m_socks) {
+    for (QWebSocket* s : sunguler) {
         s->close();
         s->deleteLater();
     }
-    m_socks.clear();
-    m_sockUser.clear();
-    if (m_server) {
-        m_server->close();
-        m_server->deleteLater();
-        m_server = nullptr;
+    if (sunucu) {
+        sunucu->close();
+        sunucu->deleteLater();
     }
     const bool was = m_active;
     m_active = false;
