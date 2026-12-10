@@ -192,7 +192,7 @@ AiPanel::AiPanel(QWidget* parent) : QWidget(parent) {
 
     auto* row = new QHBoxLayout();
     m_input = new QLineEdit(this);
-    m_input->setPlaceholderText("AI'a sor...");
+    m_input->setPlaceholderText("AI'a sor… (Enter gönderir)");
     m_input->setClearButtonEnabled(true);
     m_send = new QPushButton("Gönder", this);
     m_send->setDefault(true);
@@ -218,11 +218,30 @@ AiPanel::AiPanel(QWidget* parent) : QWidget(parent) {
     hint->setWordWrap(true);
     hint->setStyleSheet("color:#858585;font-size:11px;");
 
-    lay->addLayout(pRow);
+    // Üst şerit yalnız en sık kullanılanlar: sağlayıcı + model + yenile/başlat.
+    auto* bMore = new QPushButton("⋯", this);
+    bMore->setFixedWidth(30);
+    bMore->setToolTip("Gelişmiş ayarlar: profil, bağlam, ajan, indeks, sayaçlar");
+    top->addWidget(bMore);
     lay->addLayout(top);
-    lay->addLayout(cRow);
-    lay->addLayout(aRow);
-    lay->addLayout(infoRow);
+
+    // Gelişmiş bölüm varsayılan kapalı: aynı özellikler, daha sade yüzey.
+    auto* gelismis = new QWidget(this);
+    auto* gLay = new QVBoxLayout(gelismis);
+    gLay->setContentsMargins(0, 0, 0, 0);
+    gLay->addLayout(pRow);
+    gLay->addLayout(cRow);
+    gLay->addLayout(aRow);
+    gLay->addLayout(infoRow);
+    gLay->addWidget(hint);
+    gelismis->setVisible(false);
+    lay->addWidget(gelismis);
+    connect(bMore, &QPushButton::clicked, this, [gelismis, bMore]() {
+        const bool acik = !gelismis->isVisible();
+        gelismis->setVisible(acik);
+        bMore->setText(acik ? "×" : "⋯");
+        bMore->setToolTip(acik ? "Gelişmiş ayarları kapat" : "Gelişmiş ayarlar");
+    });
     // Stage 33: görsel ek rozetleri
     m_chipBar = new QWidget(this);
     m_chipBar->setVisible(false);
@@ -234,7 +253,6 @@ AiPanel::AiPanel(QWidget* parent) : QWidget(parent) {
     lay->addLayout(qRow);
     lay->addLayout(row);
     lay->addLayout(hRow);
-    lay->addWidget(hint);
 
     connect(bReload, &QPushButton::clicked, this, &AiPanel::refreshModels);
     connect(m_provider, &QComboBox::currentIndexChanged, this, [this](int) {
