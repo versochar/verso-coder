@@ -182,6 +182,7 @@ private:
     QString m_activeModel; // token maliyeti için
     PatchQueue m_patchQueue;
     bool m_agentRunning = false;
+    bool m_bosDurum = true; // ilk sohbet gelince karşılama temizlenir
 
     // --- Stage 33 durum ---
     QList<PreparedImage> m_images;              // görsel ekler

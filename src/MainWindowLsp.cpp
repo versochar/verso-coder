@@ -3,6 +3,7 @@
 
 #include "MainWindow.h"
 #include "MainWindowIncludes.h"
+#include <memory>
 
 
 void MainWindow::refreshProblemView() {
@@ -815,27 +816,31 @@ void MainWindow::showLspLog() {
 
 // Sunucu yöneticisi: kurulu sürümler + kurulum yönergeleri
 void MainWindow::showLspServers() {
-    QStringList rows;
-    for (const LspServerDef& d : LspServers::table()) {
-        QString prog = (d.lang == "python") ? LspServers::pythonExe(m_root)
-                                            : LspServers::findProgram(d.program);
-        QString ver;
-        if (!prog.isEmpty()) {
-            QProcess p;
-            p.start(prog, {"--version"});
-            if (p.waitForFinished(5000))
-                ver = QString::fromUtf8(p.readAllStandardOutput() +
-                                        p.readAllStandardError())
-                          .split('\n')
-                          .first()
-                          .trimmed()
-                          .left(80);
+    const QList<LspServerDef> tablo = LspServers::table();
+    auto kalan = std::make_shared<int>(tablo.size());
+    auto satirlar = std::make_shared<QStringList>(tablo.size());
+    auto bitti = [this, kalan, satirlar]() {
+        if (--(*kalan) > 0) return;
+        QMessageBox::information(this, "Dil Sunucuları", satirlar->join("\n\n"));
+    };
+    for (int i = 0; i < tablo.size(); ++i) {
+        const LspServerDef d = tablo.at(i);
+        const QString prog = (d.lang == "python") ? LspServers::pythonExe(m_root)
+                                                  : LspServers::findProgram(d.program);
+        if (prog.isEmpty()) {
+            (*satirlar)[i] = QString("%1: YOK — %2").arg(d.lang, d.installHint);
+            bitti();
+            continue;
         }
-        rows << QString("%1: %2%3").arg(
-            d.lang, prog.isEmpty() ? ("YOK — " + d.installHint) : prog,
-            ver.isEmpty() ? "" : ("  (" + ver + ")"));
+        // --version her sunucuda ayri ayri 5 sn'ye kadar bekleyebiliyordu.
+        runProcessAsync(prog, {"--version"}, QString(),
+                        [d, prog, satirlar, i, bitti](int, const QString& out, const QString& err) {
+            const QString ver = (out + err).split('\n').first().trimmed().left(80);
+            (*satirlar)[i] = QString("%1: %2%3").arg(d.lang, prog,
+                                                     ver.isEmpty() ? "" : "  (" + ver + ")");
+            bitti();
+        });
     }
-    QMessageBox::information(this, "Dil Sunucuları", rows.join("\n\n"));
 }
 
 // Stage 27: kayıtlı imza yardımını (aktif overload ile) yeniden göster

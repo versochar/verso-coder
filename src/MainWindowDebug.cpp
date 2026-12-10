@@ -479,34 +479,35 @@ void MainWindow::debugWatchpoint() {
 
 // Stage 26: çalışan sürece bağlan (pid listesi)
 void MainWindow::debugAttach() {
-    QProcess ps;
-    ps.start("ps", {"-eo", "pid,comm", "--sort=pid"});
-    if (!ps.waitForFinished(5000)) { toast(3, "ps çalışmadı"); return; }
-    QStringList items;
-    for (const QString& ln : QString::fromUtf8(ps.readAllStandardOutput()).split('\n')) {
-        const QString t = ln.trimmed();
-        if (!t.isEmpty() && t[0].isDigit()) items << t;
-    }
-    if (items.isEmpty()) { toast(0, "Süreç listelenemedi"); return; }
-    bool ok = false;
-    const QString sel = QInputDialog::getItem(this, "Sürece Bağlan", "PID:", items, 0,
-                                              true, &ok);
-    if (!ok) return;
-    const int pid = sel.section(' ', 0, 0).toInt();
-    if (pid <= 0) return;
-    AppSettings s = SettingsManager::instance().load();
-    if (!m_gdb->isRunning() && !m_gdb->start(s.gdbPath)) return;
-    m_termDock->setVisible(true);
-    m_bottomTabs->setCurrentWidget(m_debug);
-    m_debug->setRunning(true, false);
-    m_gdb->attach(pid, [this, pid](bool good) {
-        if (!good) {
-            toast(3, "Bağlanılamadı (yetki? ptrace_scope?)");
-            m_debug->setRunning(false, false);
-            return;
+    // ps 5 sn'ye kadar bekleyebilir; arayuz donmesin, liste gelince sor.
+    runProcessAsync("ps", {"-eo", "pid,comm", "--sort=pid"}, QString(),
+                    [this](int, const QString& out, const QString&) {
+        QStringList items;
+        for (const QString& ln : out.split('\n')) {
+            const QString t = ln.trimmed();
+            if (!t.isEmpty() && t[0].isDigit()) items << t;
         }
-        m_debugT0.start();
-        m_status->setText(QString("Bağlanıldı: pid %1").arg(pid));
+        if (items.isEmpty()) { toast(0, "Süreç listelenemedi"); return; }
+        bool ok = false;
+        const QString sel = QInputDialog::getItem(this, "Sürece Bağlan", "PID:", items, 0,
+                                                  true, &ok);
+        if (!ok) return;
+        const int pid = sel.section(' ', 0, 0).toInt();
+        if (pid <= 0) return;
+        AppSettings s = SettingsManager::instance().load();
+        if (!m_gdb->isRunning() && !m_gdb->start(s.gdbPath)) return;
+        m_termDock->setVisible(true);
+        m_bottomTabs->setCurrentWidget(m_debug);
+        m_debug->setRunning(true, false);
+        m_gdb->attach(pid, [this, pid](bool good) {
+            if (!good) {
+                toast(3, "Bağlanılamadı (yetki? ptrace_scope?)");
+                m_debug->setRunning(false, false);
+                return;
+            }
+            m_debugT0.start();
+            m_status->setText(QString("Bağlanıldı: pid %1").arg(pid));
+        });
     });
 }
 

@@ -151,9 +151,27 @@ AiPanel::AiPanel(QWidget* parent) : QWidget(parent) {
     connect(m_view, &QTextBrowser::anchorClicked, this, [this](const QUrl& url) {
         if (url.scheme() == "chat" && !url.path().mid(1).isEmpty())
             loadSession(url.path().mid(1));
-        else if (url.scheme().startsWith("http"))
+        else if (url.scheme() == "ai") {
+            const QString a = url.path();
+            if (a == "acikla") send("Aşağıdaki kodu satır satır Türkçe açıkla:");
+            else if (a == "duzelt") send("Aşağıdaki koddaki hatayı bul ve düzeltilmiş tam kodu ``` blok içinde ver:");
+            else if (a == "test") send("Aşağıdaki kod için birim test yaz, tam kodu ``` blok içinde ver:");
+            else if (a == "panel") openAgentPanel();
+        } else if (url.scheme().startsWith("http")) {
             QDesktopServices::openUrl(url);
+        }
     });
+    // Boş sohbet: tıklanabilir kısa öneriler (özellikler aynı, keşif kolay).
+    m_view->setHtml(
+        "<div style='color:#888;'>"
+        "<p><b>Ne yapmak istersin?</b></p>"
+        "<p><a href='ai:acikla'>Kodu açıkla</a> &nbsp;·&nbsp; "
+        "<a href='ai:duzelt'>Hatayı düzelt</a> &nbsp;·&nbsp; "
+        "<a href='ai:test'>Test yaz</a> &nbsp;·&nbsp; "
+        "<a href='ai:panel'>Ajan paneli</a></p>"
+        "<p style='font-size:11px;'>Ya da doğrudan yaz: <code>@dosya</code>, "
+        "<code>@seçim</code>, <code>@sorunlar</code> etiketleri desteklenir.</p>"
+        "</div>");
 
     // Hazır komutlar: ikon-only araç çubuğu. Dar panelde metin kırpılmaz;
     // Qt taşan eylemleri ">>" menüsüne alır. Adlar tooltip'te görünür.
@@ -765,6 +783,7 @@ QString AiPanel::problemsText() {
 }
 
 void AiPanel::appendUser(const QString& q) {
+    if (m_bosDurum) { m_view->clear(); m_bosDurum = false; }
     m_view->append("<b>Sen:</b> " + q.toHtmlEscaped().replace("\n", "<br>"));
 }
 
@@ -907,6 +926,7 @@ void AiPanel::saveChat() {
 }
 
 void AiPanel::loadChat(const QString& file) {
+    m_bosDurum = false;
     QFile f(file);
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return;
     QString t = QString::fromUtf8(f.readAll());
@@ -1063,6 +1083,7 @@ void AiPanel::refreshHistory() {
 }
 
 void AiPanel::loadSession(const QString& id) {
+    m_bosDurum = false;
     if (!m_chatStore) return;
     ChatSession s = m_chatStore->load(id);
     if (s.id.isEmpty()) return;
