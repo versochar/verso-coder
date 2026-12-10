@@ -39,12 +39,15 @@ public:
     void setBaseText(const QString& text); // rev sıfırla (dosya açılışı)
     void publishCursor(int line, int col);
     void publishTerm(const QString& chunk); // terminal yayını (host)
+    // Depo işbirliği: aktif dosyanın köke göreli yolu eşlere duyurulur.
+    void publishDosya(const QString& yol);
 
 signals:
     void activeChanged(bool on);
     void textMerged(const QString& text, const QString& fromUser);
     void cursorsChanged();
     void termChunk(const QString& user, const QString& chunk);
+    void dosyaPaylasildi(const QString& yol);
     void peerJoined(const QString& user);
     void peerLeft(const QString& user);
     void sessionError(const QString& msg);

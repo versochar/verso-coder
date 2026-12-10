@@ -20,6 +20,10 @@ public:
         std::function<void(const QString&)> setStatus;
         std::function<CodeEditor*()> currentEditor;
         std::function<QWidget*()> dialogParent;
+        // Depo işbirliği: kök, açık dosya yolu ve güvenli yazma.
+        std::function<QString()> root;
+        std::function<QString()> currentFilePath;
+        std::function<bool(const QString&, const QString&)> writeFile;
     };
 
     explicit CollabController(Ui ui, QObject* parent = nullptr);
@@ -39,6 +43,12 @@ public:
     // Oturum sinyallerinden gelen isler.
     void renderPeerCursors();
     void applyText(const QString& text);
+
+    // Açık dosyanın köke göreli yolunu eşlere duyur (depo işbirliği).
+    void paylasDosya();
+
+signals:
+    void dosyaGeldi(const QString& yol);
 
 private:
     void publishEdit();

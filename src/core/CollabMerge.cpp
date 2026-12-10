@@ -5,7 +5,7 @@
 
 bool CollabMerge::validType(const QString& t) {
     return t == "hello" || t == "cursor" || t == "edit" || t == "sync"
-        || t == "bye" || t == "term";
+        || t == "bye" || t == "term" || t == "dosya";
 }
 
 QJsonObject CollabMerge::makeHello(const QString& user, int version) {

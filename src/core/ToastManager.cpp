@@ -44,6 +44,7 @@ void ToastManager::attach(QWidget* hostWindow) {
 void ToastManager::onHostResized() {
     if (!m_host || !m_overlay) return;
     m_overlay->setGeometry(m_host->rect());
+    m_overlay->update(); // eski pikseller kalmasin (buyutunce iki renk gorunuyordu)
 }
 
 int ToastManager::visibleCount() const {
@@ -79,6 +80,7 @@ void ToastManager::show(ToastType type, const QString& message, int ms) {
 void ToastManager::goster(ToastType type, const QString& message, int ms) {
     auto* toast = new QFrame(m_overlay);
     toast->setObjectName("toast");
+    toast->setAttribute(Qt::WA_StyledBackground, true); // QSS zemini tek parca boyansin
     toast->setProperty("severity", typeString(type));
     toast->setProperty("toastText", message);
     auto* row = new QHBoxLayout(toast);
@@ -88,6 +90,7 @@ void ToastManager::goster(ToastType type, const QString& message, int ms) {
     dot->setObjectName("toastDot");
     auto* text = new QLabel(message, toast);
     text->setObjectName("toastText");
+    text->setAttribute(Qt::WA_TranslucentBackground);
     text->setWordWrap(true);
     text->setMaximumWidth(340);
     row->addWidget(dot);

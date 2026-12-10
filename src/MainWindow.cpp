@@ -19,8 +19,36 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         {[this](int t, const QString& m) { toast(t, m); },
          [this](const QString& t) { if (m_status) m_status->setText(t); },
          [this]() -> CodeEditor* { return currentEditor(); },
-         [this]() -> QWidget* { return this; }},
+         [this]() -> QWidget* { return this; },
+         [this]() { return m_root; },
+         [this]() -> QString { CodeEditor* e = currentEditor(); return e ? e->filePath() : QString(); },
+         [this](const QString& yol, const QString& icerik) -> bool {
+             PathGuard koruma(m_root);
+             QString tam, neden;
+             if (!koruma.resolve(yol, tam, &neden)) {
+                 toast(2, "İşbirliği yazma reddedildi: " + neden);
+                 return false;
+             }
+             QFile f(tam);
+             if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
+             return f.write(icerik.toUtf8()) >= 0;
+         }},
         this);
+    // Depo işbirliği: eşin paylaştığı dosya yerelde açılır (kök içinde).
+    connect(m_collabCtl, &CollabController::dosyaGeldi, this, [this](const QString& rel) {
+        if (rel.isEmpty() || m_root.isEmpty()) return;
+        PathGuard koruma(m_root);
+        QString tam, neden;
+        if (!koruma.resolve(rel, tam, &neden)) {
+            toast(2, "İşbirliği dosyası reddedildi: " + neden);
+            return;
+        }
+        if (!QFileInfo::exists(tam)) { toast(2, "Dosya yok: " + rel); return; }
+        CodeEditor* e = currentEditor();
+        if (e && QDir(m_root).relativeFilePath(e->filePath()) == rel) return;
+        openFile(tam);
+        toast(0, "İşbirliği dosyası: " + rel);
+    });
     // Stage 9: tipografi + accent → token hattı
     TypographySettings typo;
     typo.uiFamily = s.uiFontFamily;
@@ -2045,6 +2073,7 @@ bool MainWindow::eventFilter(QObject* o, QEvent* e) {
                 auto* m = static_cast<QMouseEvent*>(e);
                 const int i = bar->tabAt(m->pos());
                 if (i >= 0) togglePinTab(tabs, i);
+                else newUntitledFile(); // bos alan: yeni sekme
                 return true;
             }
         }

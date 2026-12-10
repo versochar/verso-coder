@@ -187,7 +187,7 @@ QString QssBuilder::build(const Input& in) {
     // ---- Stage 10: toast bildirimleri ----
     q += QString(
              "QFrame#toast { background: %1; border: 1px solid %2; border-radius: %3px; }\n"
-             "QFrame#toast QLabel { color: %4; font-size: %5px; }\n"
+             "QFrame#toast QLabel { color: %4; font-size: %5px; background: transparent; }\n"
              "QFrame#toast[severity=\"info\"]    { border-left: 3px solid %6; }\n"
              "QFrame#toast[severity=\"success\"] { border-left: 3px solid %7; }\n"
              "QFrame#toast[severity=\"warning\"] { border-left: 3px solid %8; }\n"

@@ -2,6 +2,8 @@
 #include "CollabSession.h"
 #include "../widgets/CodeEditor.h"
 #include <QApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <QClipboard>
 #include <QInputDialog>
 #include <QLineEdit>
@@ -40,6 +42,8 @@ CollabSession* CollabController::session() {
         connect(m_session, &CollabSession::activeChanged, this, [this](bool on) {
             if (!on) renderPeerCursors();
         });
+        connect(m_session, &CollabSession::dosyaPaylasildi, this,
+                [this](const QString& yol) { emit dosyaGeldi(yol); });
     }
     return m_session;
 }
@@ -167,6 +171,17 @@ void CollabController::applyText(const QString& text) {
     e->setTextCursor(c);
     m_applying = false;
     if (m_session) m_session->setBaseText(text);
+    // Depo işbirliği: birleşen metni diske de yaz ki eşin kopyası güncel kalsın.
+    if (m_ui.writeFile && !e->filePath().isEmpty()) m_ui.writeFile(e->filePath(), text);
+}
+
+void CollabController::paylasDosya() {
+    if (!isActive() || !m_ui.currentFilePath || !m_ui.root) return;
+    const QString yol = m_ui.currentFilePath();
+    const QString kok = m_ui.root();
+    if (yol.isEmpty() || kok.isEmpty()) return;
+    const QString rel = QDir(kok).relativeFilePath(yol);
+    if (!rel.isEmpty() && !rel.startsWith("..")) m_session->publishDosya(rel);
 }
 
 void CollabController::publishEdit() {

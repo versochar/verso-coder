@@ -18,15 +18,54 @@ QTabWidget* MainWindow::makeTabWidget(int group) {
     t->tabBar()->installEventFilter(this); // Stage 21: orta-tık + çift-tık
     connect(t->tabBar(), &QWidget::customContextMenuRequested, this, [this, t](const QPoint& pos) {
         if (t->count() == 0) return;
+        const int i = t->tabBar()->tabAt(pos);
+        if (i < 0) return;
+        t->setCurrentIndex(i);
+        const bool sabit = isPinnedTab(t, i);
+        auto* ed = qobject_cast<CodeEditor*>(t->widget(i));
+        const QString yol = ed ? ed->filePath() : QString();
         QMenu menu;
-        for (int i = 0; i < t->count(); ++i) {
-            QAction* a = menu.addAction(t->tabText(i));
-            connect(a, &QAction::triggered, this, [t, i]() {
-                t->setCurrentIndex(i);
-                t->widget(i)->setFocus();
-            });
+        QAction* kapat = menu.addAction("Kapat");
+        kapat->setEnabled(!sabit);
+        QAction* diger = menu.addAction("Diğerlerini Kapat");
+        QAction* sag = menu.addAction("Sağdakileri Kapat");
+        QAction* tumu = menu.addAction("Tümünü Kapat");
+        menu.addSeparator();
+        QAction* sab = menu.addAction(sabit ? "Sabiti Kaldır" : "Sabitle");
+        QAction* tasi = menu.addAction("Diğer Gruba Taşı");
+        QAction* kopya = menu.addAction("Yolu Kopyala");
+        kopya->setEnabled(!yol.isEmpty());
+        QAction* goster = menu.addAction("Gezginde Göster");
+        goster->setEnabled(!yol.isEmpty());
+        menu.addSeparator();
+        QMenu* liste = menu.addMenu("Sekmeler");
+        for (int j = 0; j < t->count(); ++j) {
+            QAction* a = liste->addAction((j == i ? "● " : "") + t->tabText(j));
+            connect(a, &QAction::triggered, this, [t, j]() { t->setCurrentIndex(j); });
         }
-        menu.exec(t->tabBar()->mapToGlobal(pos));
+        QAction* sec = menu.exec(t->tabBar()->mapToGlobal(pos));
+        if (!sec) return;
+        if (sec == kapat) closeTabIn(t, i);
+        else if (sec == diger) {
+            for (int j = t->count() - 1; j >= 0; --j)
+                if (j != i && !isPinnedTab(t, j)) closeTabIn(t, j);
+        } else if (sec == sag) {
+            for (int j = t->count() - 1; j > i; --j)
+                if (!isPinnedTab(t, j)) closeTabIn(t, j);
+        } else if (sec == tumu) {
+            for (int j = t->count() - 1; j >= 0; --j)
+                if (!isPinnedTab(t, j)) closeTabIn(t, j);
+        } else if (sec == sab) {
+            togglePinTab(t, i);
+        } else if (sec == tasi) {
+            t->setCurrentIndex(i);
+            moveActiveTab();
+        } else if (sec == kopya) {
+            QApplication::clipboard()->setText(yol);
+        } else if (sec == goster) {
+            t->setCurrentIndex(i);
+            revealInExplorer();
+        }
     });
     return t;
 }
@@ -170,6 +209,8 @@ void MainWindow::onGroupCurrentChanged(int group) {
         else m_minimap->setSearchMarks({}, -1);
     }
     saveSession();
+    // Depo işbirliği: etkin dosya değişince eşlere yolunu duyur.
+    if (m_collabCtl) m_collabCtl->paylasDosya();
 }
 
 CodeEditor* MainWindow::currentEditor() const {

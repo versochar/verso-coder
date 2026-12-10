@@ -126,6 +126,11 @@ void CollabSession::publishTerm(const QString& chunk) {
     broadcast({{"t", "term"}, {"user", m_user}, {"chunk", chunk.left(4000)}});
 }
 
+void CollabSession::publishDosya(const QString& yol) {
+    if (!m_active || yol.isEmpty()) return;
+    broadcast({{"t", "dosya"}, {"user", m_user}, {"yol", yol.left(4096)}});
+}
+
 void CollabSession::setKey(const QString& password) {
     m_key = password.isEmpty() ? QByteArray() : CollabCrypt::deriveKey(password);
 }
@@ -244,6 +249,11 @@ void CollabSession::handleMessage(QWebSocket* from, const QJsonObject& msg) {
     }
     if (t == "term") {
         emit termChunk(user, msg.value("chunk").toString());
+        return;
+    }
+    if (t == "dosya") {
+        emit dosyaPaylasildi(msg.value("yol").toString());
+        if (m_role == "host") broadcast(msg, from); // eşten eşe de ulaşsın
         return;
     }
     if (t == "bye") {
