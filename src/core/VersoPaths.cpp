@@ -12,9 +12,11 @@ QString VersoPaths::resourceDir() {
     if (QDir(beside).exists()) return beside;
     // 2) çalışma dizini (geliştirici: proje kökünden çalıştırma)
     if (QDir(QStringLiteral("resources")).exists()) return QStringLiteral("resources");
-    // 3) sistem kurulumu (cmake --install / AUR paketi)
-    if (QDir(QString::fromUtf8(VERSO_DATA_DIR)).exists())
-        return QString::fromUtf8(VERSO_DATA_DIR);
+    // 3) sistem kurulumu (cmake --install / AUR / .deb paketi)
+    //    Kaynaklar <veri>/resources altina kurulur; eski yerlesimi de destekle.
+    const QString sistem = QString::fromUtf8(VERSO_DATA_DIR);
+    if (QDir(sistem + "/resources").exists()) return sistem + "/resources";
+    if (QDir(sistem).exists()) return sistem;
     return beside; // yoksa bile yanında ara (eski davranış)
 }
 
