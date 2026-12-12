@@ -3,11 +3,11 @@
 #include <QMap>
 #include <QString>
 
-// Basit TR/EN sözlük. QTranslator .qm dosyasına gerek kalmadan çalışır.
+// Basit sözlük: TR/EN + DE/FR/ES/IT. QTranslator .qm dosyası gerekmez.
 class LanguageManager {
 public:
     static LanguageManager& instance();
-    void setLanguage(const QString& lang); // "tr" | "en"
+    void setLanguage(const QString& lang); // tr | en | de | fr | es | it
     QString lang() const { return m_lang; }
     QString t(const QString& key) const;   // çeviri al
     // Stage 22: kapsama denetimi — tüm anahtarlar + dil varlığı

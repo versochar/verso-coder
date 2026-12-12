@@ -60,8 +60,11 @@ SettingsDialog::SettingsDialog(QWidget* parent) : QDialog(parent) {
     auto* general = new QWidget(this);
     auto* gf = new QFormLayout(general);
     m_lang = new QComboBox(general);
-    m_lang->addItems({"Türkçe", "English"});
-    m_lang->setCurrentIndex(s.language == "en" ? 1 : 0);
+    const QList<QPair<QString, QString>> diller = {
+        {"tr", "Türkçe"}, {"en", "English"}, {"de", "Deutsch"},
+        {"fr", "Français"}, {"es", "Español"}, {"it", "Italiano"}};
+    for (const auto& d : diller) m_lang->addItem(d.second, d.first);
+    m_lang->setCurrentIndex(qMax(0, m_lang->findData(s.language)));
     m_theme = new QComboBox(general);
     m_theme->addItems(ThemeManager::instance().availableThemes());
     m_theme->setCurrentText(s.theme);
@@ -1486,7 +1489,7 @@ void SettingsDialog::loadAdvisor() {
 
 void SettingsDialog::saveAll() {    AppSettings cur = SettingsManager::instance().load(); // oturum alanlarını koru
     AppSettings s = cur;
-    s.language = (m_lang->currentIndex() == 1) ? "en" : "tr";
+    s.language = m_lang->currentData().toString();
     s.theme = m_theme->currentText();
     s.ollamaHost = m_host->text().trimmed();
     s.ollamaAutoStart = m_ollamaAutoStart && m_ollamaAutoStart->isChecked();

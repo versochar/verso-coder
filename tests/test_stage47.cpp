@@ -100,10 +100,22 @@ static void testLanguageCoverage() {
         }
     }
     CHECK2(missing == 0, "eksik çeviri var (yukarıda)");
+    // Ek arayüz dilleri: de, fr, es, it de tam kapsamalı
+    for (const char* dil : {"de", "fr", "es", "it"}) {
+        int eksik = 0;
+        for (const QString& k : keys)
+            if (!L.hasTranslation(k, dil)) ++eksik;
+        CHECK2(eksik == 0, QString("%1 dilinde eksik çeviri").arg(dil).toUtf8().constData());
+    }
     // Dil değiştirme çalışıyor
     L.setLanguage("en");
     CHECK(L.lang() == "en");
     CHECK(!L.t(keys.first()).isEmpty());
+    for (const char* dil : {"de", "fr", "es", "it"}) {
+        L.setLanguage(dil);
+        CHECK(L.lang() == QString(dil));
+        CHECK(!L.t(keys.first()).isEmpty());
+    }
     L.setLanguage("tr");
     CHECK(L.lang() == "tr");
 }
