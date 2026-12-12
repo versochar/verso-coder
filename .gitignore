@@ -12,3 +12,4 @@
 build-pkg/
 /build-dbg/
 /build-asan/
+/build-deb/
