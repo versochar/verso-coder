@@ -41,6 +41,14 @@ public:
     void publishTerm(const QString& chunk); // terminal yayını (host)
     // Depo işbirliği: aktif dosyanın köke göreli yolu eşlere duyurulur.
     void publishDosya(const QString& yol);
+    // Kökteki dosyaların göreli listesini yayınla (ev sahibi).
+    void publishDosyaListesi(const QStringList& ogeler, const QString& kok);
+    // Eşten listeyi ister (bağlanınca).
+    void istekListe();
+    // Eşten tek bir dosyayı ister.
+    void istekDosya(const QString& yol);
+    // İçerik yanıtını yayınlar (ev sahibi).
+    void gonderDosya(const QString& yol, const QString& icerik);
 
 signals:
     void activeChanged(bool on);
@@ -48,6 +56,10 @@ signals:
     void cursorsChanged();
     void termChunk(const QString& user, const QString& chunk);
     void dosyaPaylasildi(const QString& yol);
+    void dosyaListesi(const QStringList& ogeler, const QString& kok);
+    void dosyaIstendi(const QString& yol);
+    void dosyaIcerik(const QString& yol, const QString& icerik);
+    void fileListRequested();
     void peerJoined(const QString& user);
     void peerLeft(const QString& user);
     void sessionError(const QString& msg);

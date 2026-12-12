@@ -117,6 +117,10 @@ inline QList<UiCommand> defaultCommands() {
         // Stage 10: mikro-etkileşim & cila
         {"view.zen", "Zen Modu (geçiş)", "F11"},
         {"view.compactStatus", "Sade Durum Çubuğu (geçiş)", ""},
+        {"collab.host", "Birlikte Çalış: Oturum Barındır", ""},
+        {"collab.join", "Birlikte Çalış: Oturuma Katıl", ""},
+        {"collab.leave", "Birlikte Çalış: Ayrıl", ""},
+        {"collab.files", "Birlikte Çalış: Depo Dosyaları", ""},
         {"view.zoomIn", "Yakınlaştır", "Ctrl+="},
         {"view.zoomOut", "Uzaklaştır", "Ctrl+-"},
         {"view.zoomReset", "Yakınlaştırmayı Sıfırla", "Ctrl+0"},

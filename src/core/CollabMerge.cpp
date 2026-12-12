@@ -5,7 +5,7 @@
 
 bool CollabMerge::validType(const QString& t) {
     return t == "hello" || t == "cursor" || t == "edit" || t == "sync"
-        || t == "bye" || t == "term" || t == "dosya";
+        || t == "bye" || t == "term" || t == "dosya" || t == "istek" || t == "liste" || t == "fileReq" || t == "fileData";
 }
 
 QJsonObject CollabMerge::makeHello(const QString& user, int version) {
@@ -103,4 +103,26 @@ QList<CollabOp> CollabMerge::diff(const QString& before, const QString& after) {
     if (delLen > 0) out << CollabOp{"del", pre, QString(), delLen};
     if (!ins.isEmpty()) out << CollabOp{"ins", pre, ins, 0};
     return out;
+}
+
+QJsonObject CollabMerge::makeDosya(const QString& user, const QString& yol, int rev) {
+    return {{"t", "dosya"}, {"user", user}, {"yol", yol.left(4096)}, {"rev", rev}};
+}
+
+QJsonObject CollabMerge::makeIstek(const QString& user) {
+    return {{"t", "istek"}, {"user", user}};
+}
+
+QJsonObject CollabMerge::makeListe(const QString& kok, const QStringList& ogeler, int rev) {
+    QJsonArray a;
+    for (const QString& o : ogeler) a.append(o);
+    return {{"t", "liste"}, {"kok", kok.left(1024)}, {"items", a}, {"rev", rev}};
+}
+
+QJsonObject CollabMerge::makeFileReq(const QString& user, const QString& yol) {
+    return {{"t", "fileReq"}, {"user", user}, {"yol", yol.left(4096)}};
+}
+
+QJsonObject CollabMerge::makeFileData(const QString& yol, const QString& icerik) {
+    return {{"t", "fileData"}, {"yol", yol.left(4096)}, {"icerik", icerik.left(2 * 1024 * 1024)}};
 }

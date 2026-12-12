@@ -4,6 +4,9 @@
 #include <QApplication>
 #include <QDir>
 #include <QFileInfo>
+#include <QDirIterator>
+#include <QFile>
+#include "PathGuard.h"
 #include <QClipboard>
 #include <QInputDialog>
 #include <QLineEdit>
@@ -44,6 +47,29 @@ CollabSession* CollabController::session() {
         });
         connect(m_session, &CollabSession::dosyaPaylasildi, this,
                 [this](const QString& yol) { emit dosyaGeldi(yol); });
+        connect(m_session, &CollabSession::dosyaListesi, this,
+                [this](const QStringList& o, const QString& k) { emit dosyaListesi(o, k); });
+        connect(m_session, &CollabSession::fileListRequested, this, [this]() {
+            if (!m_ui.root) return;
+            const QStringList o = kokDosyalar();
+            if (!o.isEmpty()) m_session->publishDosyaListesi(o, m_ui.root());
+        });
+        connect(m_session, &CollabSession::dosyaIstendi, this, [this](const QString& yol) {
+            if (!m_ui.root || !m_ui.writeFile) return;
+            PathGuard guard(m_ui.root());
+            QString tam, neden;
+            if (!guard.resolve(yol, tam, &neden)) return;
+            QFile f(tam);
+            if (!f.open(QIODevice::ReadOnly)) return;
+            m_session->gonderDosya(yol, QString::fromUtf8(f.read(512 * 1024)));
+        });
+        connect(m_session, &CollabSession::dosyaIcerik, this,
+                [this](const QString& yol, const QString& icerik) {
+            emit dosyaIcerik(yol, icerik);
+        });
+        connect(m_session, &CollabSession::activeChanged, this, [this](bool on) {
+            if (on) istekListe(); // katilimci: liste iste
+        });
     }
     return m_session;
 }
@@ -173,6 +199,35 @@ void CollabController::applyText(const QString& text) {
     if (m_session) m_session->setBaseText(text);
     // Depo işbirliği: birleşen metni diske de yaz ki eşin kopyası güncel kalsın.
     if (m_ui.writeFile && !e->filePath().isEmpty()) m_ui.writeFile(e->filePath(), text);
+}
+
+QStringList CollabController::kokDosyalar() const {
+    QStringList out;
+    if (!m_ui.root) return out;
+    QDir d(m_ui.root());
+    QDirIterator it(m_ui.root(), QDir::Files | QDir::NoDotAndDotDot,
+                    QDirIterator::Subdirectories);
+    const QStringList atla = {".git", "build", "node_modules", ".cache", "bin", "obj"};
+    while (it.hasNext()) {
+        const QString p = it.next();
+        const QString rel = d.relativeFilePath(p);
+        bool atlaMi = false;
+        for (const QString& a : atla)
+            if (rel == a || rel.startsWith(a + "/") || rel.contains("/" + a + "/")) { atlaMi = true; break; }
+        if (atlaMi) continue;
+        out << rel;
+        if (out.size() >= 2000) break;
+    }
+    out.sort();
+    return out;
+}
+
+void CollabController::istekListe() {
+    if (m_session) m_session->istekListe();
+}
+
+void CollabController::istekDosya(const QString& yol) {
+    if (m_session) m_session->istekDosya(yol);
 }
 
 void CollabController::paylasDosya() {

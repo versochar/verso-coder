@@ -35,6 +35,43 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
          }},
         this);
     // Depo işbirliği: eşin paylaştığı dosya yerelde açılır (kök içinde).
+    connect(m_collabCtl, &CollabController::dosyaListesi, this,
+            [this](const QStringList& ogeler, const QString& kok) {
+        // Kök adı farklıysa bilgi olarak göster; yazma yine RootGuard'dan geçer.
+        if (!kok.isEmpty())
+            m_status->setText(QString("İşbirliği: %1 dosya paylaşıldı (kök: %2)")
+                                  .arg(ogeler.size()).arg(QFileInfo(kok).fileName()));
+    });
+    connect(m_collabCtl, &CollabController::dosyaListesi, this,
+            [this](const QStringList& ogeler, const QString& kok) {
+        Q_UNUSED(kok);
+        if (ogeler.isEmpty()) { toast(0, "Eş deposunda dosya yok."); return; }
+        bool ok = false;
+        const QString sec = QInputDialog::getItem(this, "Depo Dosyaları",
+                                                  "Açılacak dosyayı seç (yol eşin deposunda):",
+                                                  ogeler, 0, false, &ok);
+        if (!ok || sec.isEmpty()) return;
+        m_collabCtl->istekDosya(sec);
+    });
+    connect(m_collabCtl, &CollabController::dosyaIcerik, this,
+            [this](const QString& rel, const QString& icerik) {
+        PathGuard koruma(m_root);
+        QString tam, neden;
+        if (!koruma.resolve(rel, tam, &neden)) {
+            toast(2, "İşbirliği dosyası reddedildi: " + neden);
+            return;
+        }
+        QDir().mkpath(QFileInfo(tam).absolutePath());
+        QFile f(tam);
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            toast(3, "Yazılamadı: " + tam);
+            return;
+        }
+        f.write(icerik.toUtf8());
+        f.close();
+        openFile(tam);
+        toast(0, "Eşten alındı: " + rel);
+    });
     connect(m_collabCtl, &CollabController::dosyaGeldi, this, [this](const QString& rel) {
         if (rel.isEmpty() || m_root.isEmpty()) return;
         PathGuard koruma(m_root);
@@ -146,6 +183,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     mkAct("collab.host", "Birlikte Çalış: Oturum Barındır", [this]() { m_collabCtl->host(); });
     mkAct("collab.join", "Birlikte Çalış: Oturuma Katıl", [this]() { m_collabCtl->join(); });
     mkAct("collab.leave", "Birlikte Çalış: Ayrıl", [this]() { m_collabCtl->leave(); });
+    mkAct("collab.files", "Birlikte Çalış: Depo Dosyaları", [this]() { m_collabCtl->istekListe(); });
     mkAct("git.tags", "Etiketler", [this]() { runCommand("git.tags"); });
     mkAct("git.worktree", "Çalışma Ağaçları...", [this]() { runCommand("git.worktree"); });
     mkAct("term.find", "Terminalde Bul", [this]() { runCommand("term.find"); });

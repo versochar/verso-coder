@@ -1,4 +1,6 @@
 #include "CollabSession.h"
+#include "CollabMerge.h"
+#include <QJsonArray>
 #include "CollabCrypt.h"
 #include <QHostAddress>
 #include <QJsonArray>
@@ -128,7 +130,24 @@ void CollabSession::publishTerm(const QString& chunk) {
 
 void CollabSession::publishDosya(const QString& yol) {
     if (!m_active || yol.isEmpty()) return;
-    broadcast({{"t", "dosya"}, {"user", m_user}, {"yol", yol.left(4096)}});
+    broadcast(CollabMerge::makeDosya(m_user, yol, m_rev));
+}
+
+void CollabSession::publishDosyaListesi(const QStringList& ogeler, const QString& kok) {
+    if (!m_active) return;
+    broadcast(CollabMerge::makeListe(kok, ogeler, m_rev));
+}
+
+void CollabSession::istekListe() {
+    if (m_active && m_role != "host") sendTo(m_client, CollabMerge::makeIstek(m_user));
+}
+
+void CollabSession::istekDosya(const QString& yol) {
+    if (m_active && m_role != "host") sendTo(m_client, CollabMerge::makeFileReq(m_user, yol));
+}
+
+void CollabSession::gonderDosya(const QString& yol, const QString& icerik) {
+    if (m_active && m_role == "host") broadcast(CollabMerge::makeFileData(yol, icerik));
 }
 
 void CollabSession::setKey(const QString& password) {
@@ -254,6 +273,26 @@ void CollabSession::handleMessage(QWebSocket* from, const QJsonObject& msg) {
     if (t == "dosya") {
         emit dosyaPaylasildi(msg.value("yol").toString());
         if (m_role == "host") broadcast(msg, from); // eşten eşe de ulaşsın
+        return;
+    }
+    if (t == "istek") {
+        if (m_role == "host") emit fileListRequested(); // ev sahibi yanit verir
+        return;
+    }
+    if (t == "fileReq") {
+        if (m_role == "host") emit dosyaIstendi(msg.value("yol").toString());
+        return;
+    }
+    if (t == "fileData") {
+        emit dosyaIcerik(msg.value("yol").toString(), msg.value("icerik").toString());
+        return;
+    }
+    if (t == "liste") {
+        QStringList items;
+        const QJsonArray a = msg.value("items").toArray();
+        for (const QJsonValue& v : a) items << v.toString();
+        emit dosyaListesi(items, msg.value("kok").toString());
+        if (m_role == "host") broadcast(msg, from);
         return;
     }
     if (t == "bye") {

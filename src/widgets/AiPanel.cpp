@@ -222,12 +222,15 @@ AiPanel::AiPanel(QWidget* parent) : QWidget(parent) {
     row->addWidget(m_send);
     row->addWidget(m_stop);
 
-    // Geçmiş satırı
+    // Geçmiş satırı: yeni sohbet, geçmiş seçici, kaydet/temizle
     auto* hRow = new QHBoxLayout();
+    auto* bNew = new QPushButton("+ Yeni", this);
+    bNew->setToolTip("Yeni boş sohbet başlat (mevcut sohbet kaydedilir)");
     m_history = new QComboBox(this);
     m_history->setToolTip("Kaydedilmiş sohbetler");
     auto* bHistSave = new QPushButton("Kaydet", this);
     auto* bHistClear = new QPushButton("Temizle", this);
+    hRow->addWidget(bNew);
     hRow->addWidget(m_history, 1);
     hRow->addWidget(bHistSave);
     hRow->addWidget(bHistClear);
@@ -419,11 +422,27 @@ AiPanel::AiPanel(QWidget* parent) : QWidget(parent) {
     });
     connect(bApply, &QAction::triggered, this, &AiPanel::applyLastCodeBlock);
     connect(bHistSave, &QPushButton::clicked, this, &AiPanel::saveChat);
-    connect(bHistClear, &QPushButton::clicked, this, [this]() {
+    auto yeniSohbet = [this]() {
         m_view->clear();
         m_lastResponse.clear();
         m_activeSessionId.clear();
+        m_bosDurum = true; // bos sohbet karsilamasini yeniden goster
         m_history->setCurrentIndex(0);
+        // Karsilamayi yeniden ciz
+        m_view->setHtml(
+            "<div style='color:#888;'>"
+            "<p><b>Ne yapmak istersin?</b></p>"
+            "<p><a href='ai:acikla'>Kodu açıkla</a> &nbsp;·&nbsp; "
+            "<a href='ai:duzelt'>Hatayı düzelt</a> &nbsp;·&nbsp; "
+            "<a href='ai:test'>Test yaz</a> &nbsp;·&nbsp; "
+            "<a href='ai:panel'>Ajan paneli</a></p>"
+            "<p style='font-size:11px;'>Ya da doğrudan yaz: <code>@dosya</code>, "
+            "<code>@seçim</code>, <code>@sorunlar</code> etiketleri desteklenir.</p>"
+            "</div>");
+    };
+    connect(bNew, &QPushButton::clicked, this, yeniSohbet);
+    connect(bHistClear, &QPushButton::clicked, this, [this, yeniSohbet]() {
+        yeniSohbet();
     });
     connect(m_history, &QComboBox::currentIndexChanged, this, [this](int idx) {
         if (idx <= 0) return; // 0 = (yeni sohbet)

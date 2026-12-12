@@ -46,9 +46,16 @@ public:
 
     // Açık dosyanın köke göreli yolunu eşlere duyur (depo işbirliği).
     void paylasDosya();
+    // Kökteki dosyaları tara (ev sahibi).
+    QStringList kokDosyalar() const;
+    // Eş ten listeyi ister (bağlanınca).
+    void istekListe();
+    void istekDosya(const QString& yol);
 
 signals:
     void dosyaGeldi(const QString& yol);
+    void dosyaListesi(const QStringList& ogeler, const QString& kok);
+    void dosyaIcerik(const QString& yol, const QString& icerik);
 
 private:
     void publishEdit();
