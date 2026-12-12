@@ -1,5 +1,10 @@
 # Verso Coder — Değişiklik Günlüğü
 
+## 0.4.0 (2026-12-12)
+- 4 yeni dil: Zig, Lua, Elixir, Dart (iskelet, uzantı ve yorum öneki).
+- Performans raporu: başlangıç işaretleri, toplam ve yavaş eklenti yükleme süreleri.
+- Eklenti mağazasında arama (ad, kimlik, açıklama).
+
 ## 0.3.5 (2026-12-09)
 - Sade durum çubuğu: ikincil çipler "⋯" menüsünde; tercih kalıcı.
 - MainWindow 10 konu bazlı çeviri birimine bölündü; CollabController çıkarıldı.

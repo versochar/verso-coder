@@ -278,6 +278,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     mkAct("help.shortcuts", "Klavye Kısayolları", [this]() { showShortcutDialog(); });
     mkAct("file.pluginsDir", "Eklentiler Klasörünü Aç", [this]() { openPluginsDir(); });
     mkAct("view.plugins", "Eklenti Paneli", [this]() { runCommand("view.plugins"); });
+    mkAct("view.perfReport", "Performans Raporu", [this]() { runCommand("view.perfReport"); });
     mkAct("file.factoryReset", "Fabrika Ayarlarına Dön...", [this]() { factoryReset(); });
     mkAct("task.run", "Görevi Çalıştır (tasks.json)", [this]() { runCommand("task.run"); });
     mkAct("task.panel", "Görev Panelini Aç", [this]() { runCommand("task.panel"); });
@@ -1496,6 +1497,7 @@ bool MainWindow::dispatchCmd2(const QString& id) {
     else if (id == "help.shortcuts") showShortcutDialog();
     else if (id == "file.pluginsDir") openPluginsDir();
     else if (id == "view.plugins") showSidePanel(7);
+    else if (id == "view.perfReport") showPerfReport();
     else if (id == "file.factoryReset") factoryReset();
     else if (id.startsWith("plugin.")) {
         if (m_pluginViews.contains(id)) showPluginView(id);

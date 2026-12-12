@@ -303,6 +303,7 @@ private:
     void installPluginKeybinding(const QString& pid, const QString& cmdId, const QString& keys);
     void showPluginProblems(const QString& pid, const QString& json);
     void showPluginManager();
+    void showPerfReport(); // baslangic + yavas eklenti raporu
     void showPluginStore();
     void onPluginsChanged();
     void onUpdateAvailable(const UpdateChecker::Result& r);

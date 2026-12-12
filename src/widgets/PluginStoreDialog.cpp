@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLineEdit>
 #include <QListWidget>
 #include <QMessageBox>
 #include <QNetworkAccessManager>
@@ -29,6 +30,10 @@ PluginStoreDialog::PluginStoreDialog(PluginEngine* engine, QWidget* parent)
     lay->setContentsMargins(4, 4, 4, 4);
     m_status = new QLabel("Yenile ile kayıt okunur.", this);
     lay->addWidget(m_status);
+    m_filter = new QLineEdit(this);
+    m_filter->setPlaceholderText("Eklenti ara (ad, kimlik, açıklama)…");
+    m_filter->setClearButtonEnabled(true);
+    lay->addWidget(m_filter);
     auto* split = new QSplitter(Qt::Horizontal, this);
     m_list = new QListWidget(split);
     m_info = new QTextEdit(split);
@@ -58,6 +63,7 @@ PluginStoreDialog::PluginStoreDialog(PluginEngine* engine, QWidget* parent)
     connect(bDel, &QPushButton::clicked, this, &PluginStoreDialog::removeSelected);
     connect(m_list, &QListWidget::currentRowChanged, this,
             &PluginStoreDialog::refreshList);
+    connect(m_filter, &QLineEdit::textChanged, this, &PluginStoreDialog::refreshList);
     refreshList();
 }
 
@@ -141,7 +147,11 @@ void PluginStoreDialog::refreshList() {
                             : QString();
     m_list->clear();
     const QString dir = m_eng ? m_eng->pluginDir() : QString();
+    const QString q = m_filter ? m_filter->text().trimmed().toLower() : QString();
     for (const auto& e : m_entries) {
+        if (!q.isEmpty() &&
+            !(e.name + " " + e.id + " " + e.description).toLower().contains(q))
+            continue;
         const QString inst = dir.isEmpty() ? QString()
                                            : PluginStore::installedVersion(dir, e.id);
         QString tag;

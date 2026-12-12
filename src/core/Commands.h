@@ -23,6 +23,7 @@ inline QList<UiCommand> defaultCommands() {
         {"help.shortcuts", "Klavye Kısayolları", "Ctrl+K Ctrl+S"},
         {"file.pluginsDir", "Eklentiler Klasörünü Aç", ""},
         {"view.plugins", "Eklenti Yöneticisi", ""},
+        {"view.perfReport", "Performans Raporu (başlangıç + eklentiler)", ""},
         {"file.factoryReset", "Fabrika Ayarlarına Dön", ""},
         {"view.font", "Editör Yazı Tipi", ""},
         {"nav.symbol", "Sembol Ara", "Ctrl+T"},

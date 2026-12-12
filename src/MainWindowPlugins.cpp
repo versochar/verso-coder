@@ -3,6 +3,7 @@
 
 #include "MainWindow.h"
 #include "MainWindowIncludes.h"
+#include <algorithm>
 
 
 // Stage 22: eklenti dizinini dosya yöneticisinde aç
@@ -256,4 +257,38 @@ void MainWindow::onPluginsChanged() {    m_pluginCmds.clear();
         m_pluginPanel->setViews(m_pluginViews);
         m_pluginPanel->refresh();
     }
+}
+
+// Baslangic performansi + en yavas eklentiler (Stage: performans raporu)
+void MainWindow::showPerfReport() {
+    QString s = PerfMonitor::instance().summary();
+    s += "\nEklentiler:\n";
+    QList<PluginEngine::Plugin> liste = m_plugins ? m_plugins->plugins() : QList<PluginEngine::Plugin>();
+    std::sort(liste.begin(), liste.end(), [](const PluginEngine::Plugin& a, const PluginEngine::Plugin& b) {
+        return a.loadMs > b.loadMs;
+    });
+    qint64 toplam = 0;
+    int yavas = 0;
+    for (const PluginEngine::Plugin& p : liste) {
+        toplam += p.loadMs;
+        if (p.loadMs > 150) yavas++;
+        s += QString("  %1 %2 ms\n").arg((p.loadMs > 150 ? "!" : " "), 1)
+                 .arg(p.id.leftJustified(20, ' ')).arg(p.loadMs);
+    }
+    s += QString("\nToplam eklenti yukleme: %1 ms · yavas (>150 ms): %2\n").arg(toplam).arg(yavas);
+
+    auto* d = new QDialog(this);
+    d->setWindowTitle("Performans Raporu");
+    d->resize(620, 460);
+    auto* lay = new QVBoxLayout(d);
+    auto* view = new QTextEdit(d);
+    view->setReadOnly(true);
+    view->setFont(QFont("Consolas, monospace", 10));
+    view->setPlainText(s);
+    lay->addWidget(view, 1);
+    auto* kapat = new QDialogButtonBox(QDialogButtonBox::Close, d);
+    connect(kapat, &QDialogButtonBox::rejected, d, &QDialog::reject);
+    lay->addWidget(kapat);
+    d->setAttribute(Qt::WA_DeleteOnClose);
+    d->show();
 }

@@ -24,6 +24,9 @@ QString AboutInfo::buildInfo() {
 
 QString AboutInfo::changelog() {
     return QString(
+        "0.4.0\n"
+        "  • 4 yeni dil: Zig, Lua, Elixir, Dart\n"
+        "  • Performans raporu + eklenti mağazasında arama\n"
         "0.3.5\n"
         "  • Sade durum çubuğu: ikincil çipler ⋯ menüsünde\n"
         "  • MainWindow konu bazlı dosyalara bölündü; işbirliği ayrı denetleyici\n"

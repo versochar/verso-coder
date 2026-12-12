@@ -22,7 +22,7 @@ static int g_pass = 0, g_fail = 0;
 
 static void testLanguageTable() {
     const auto all = LanguageSupport::newFileLanguages();
-    CHECK(all.size() == 21); // 20 dil + Düz metin
+    CHECK(all.size() == 25); // 24 dil + Düz metin
     QSet<QString> ids;
     for (const auto& d : all) {
         CHECK(!d.id.isEmpty() && !d.title.isEmpty());
@@ -37,7 +37,8 @@ static void testLanguageTable() {
     for (const char* id : {"c", "cpp", "python", "javascript", "typescript",
                            "java", "go", "rust", "ruby", "php", "swift",
                            "kotlin", "csharp", "html", "css", "json", "xml",
-                           "markdown", "shell", "sql"})
+                           "markdown", "shell", "sql",
+                           "zig", "lua", "elixir", "dart"})
         CHECK(ids.contains(QString::fromLatin1(id)));
 }
 

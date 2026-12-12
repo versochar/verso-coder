@@ -156,6 +156,7 @@ QString LanguageSupport::commentPrefix(const QString& fileOrLang) {
         {"python", "#"}, {"shell", "#"}, {"ruby", "#"}, {"perl", "#"},
         {"sql", "--"}, {"html", "<!--"}, {"xml", "<!--"}, {"markdown", "<!--"},
         {"make", "#"}, {"docker", "#"}, {"cmake", "#"},
+        {"zig", "//"}, {"lua", "--"}, {"elixir", "#"}, {"dart", "//"},
     };
     return cm.value(id);
 }
@@ -185,6 +186,10 @@ QList<LanguageSupport::LangDef> LanguageSupport::newFileLanguages() {
         {"markdown", "Markdown", "MD", {"md"}, "# Başlık\n"},
         {"shell", "Shell", "Shell", {"sh"}, "#!/usr/bin/env bash\nset -euo pipefail\n"},
         {"sql", "SQL", "SQL", {"sql"}, "SELECT 1;\n"},
+        {"zig", "Zig", "Zig", {"zig"}, "const std = @import(\"std\");\n\npub fn main() !void {\n}\n"},
+        {"lua", "Lua", "Lua", {"lua"}, "local function main()\nend\n\nmain()\n"},
+        {"elixir", "Elixir", "Ex", {"ex", "exs"}, "defmodule Main do\n  def main do\n  end\nend\n\nMain.main()\n"},
+        {"dart", "Dart", "Dart", {"dart"}, "void main() {\n}\n"},
     };
 }
 

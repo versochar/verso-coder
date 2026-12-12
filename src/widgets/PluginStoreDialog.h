@@ -5,6 +5,7 @@
 class PluginEngine;
 class QLabel;
 class QListWidget;
+class QLineEdit;
 class QPushButton;
 class QTextEdit;
 class QNetworkAccessManager;
@@ -33,6 +34,7 @@ private:
     void setBusy(bool busy, const QString& msg);
     PluginEngine* m_eng = nullptr;
     QListWidget* m_list = nullptr;
+    QLineEdit* m_filter = nullptr; // magaza arama
     QTextEdit* m_info = nullptr;
     QLabel* m_status = nullptr;
     QPushButton* m_btnRefresh = nullptr;

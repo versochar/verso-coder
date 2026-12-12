@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.16)
 # Tek dogruluk kaynagi: depo kokundeki VERSION dosyasi.
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" VERSO_VERSION_RAW)
 string(STRIP "${VERSO_VERSION_RAW}" VERSO_VERSION)
+# VERSION degisince CMake yeniden yapilandirilsin (Version.h tazelensin).
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+             "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
 project(verso-coder VERSION ${VERSO_VERSION} LANGUAGES CXX)
 
 configure_file(src/core/Version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/Version.h @ONLY)
