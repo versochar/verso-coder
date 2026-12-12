@@ -12,7 +12,17 @@ permissions:
   contents: write
 
 jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Etiket VERSION ile uyusuyor mu?
+        run: |
+          test "v$(tr -d '[:space:]' < VERSION)" = "${GITHUB_REF_NAME}" || {
+            echo "Etiket ${GITHUB_REF_NAME}, VERSION ise v$(tr -d '[:space:]' < VERSION)"; exit 1; }
+
   linux:
+    needs: kontrol
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -60,6 +70,7 @@ jobs:
           files: VersoCoder-*.AppImage
 
   windows:
+    needs: kontrol
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
@@ -96,6 +107,7 @@ jobs:
           files: VersoCoder-*.zip
 
   macos:
+    needs: kontrol
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4

@@ -51,11 +51,16 @@ public:
     // Eş ten listeyi ister (bağlanınca).
     void istekListe();
     void istekDosya(const QString& yol);
+    // Acik dosyanin kilidini ac/kapat (baska biri kilitlediyse uyarir).
+    void kilitDegistir();
+    QString kullaniciAdi() const;
 
 signals:
     void dosyaGeldi(const QString& yol);
     void dosyaListesi(const QStringList& ogeler, const QString& kok);
     void dosyaIcerik(const QString& yol, const QString& icerik);
+    void cakismaUyarisi(const QString& dosya);
+    void kilitDegisti(const QString& yol, const QString& kullanici, bool acik);
 
 private:
     void publishEdit();

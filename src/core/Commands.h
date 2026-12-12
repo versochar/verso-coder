@@ -122,6 +122,7 @@ inline QList<UiCommand> defaultCommands() {
         {"collab.join", "Birlikte Çalış: Oturuma Katıl", ""},
         {"collab.leave", "Birlikte Çalış: Ayrıl", ""},
         {"collab.files", "Birlikte Çalış: Depo Dosyaları", ""},
+        {"collab.kilit", "Birlikte Çalış: Dosya Kilidi (aç/kapa)", ""},
         {"view.zoomIn", "Yakınlaştır", "Ctrl+="},
         {"view.zoomOut", "Uzaklaştır", "Ctrl+-"},
         {"view.zoomReset", "Yakınlaştırmayı Sıfırla", "Ctrl+0"},

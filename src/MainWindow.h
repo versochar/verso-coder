@@ -503,6 +503,7 @@ private:
     QLabel* m_chipEnc = nullptr;
     QLabel* m_chipProfile = nullptr; // Stage 12: hızlı profil değiştirici
     QLabel* m_chipMore = nullptr;    // Sade durum çubuğu: gizlenenler menüsü
+    QSet<QString> m_kilitSaltOkunur; // işbirliği kilidi yüzünden salt-okunur yaptıklarımız
     class TitleBar* m_titleBar = nullptr; // Stage 12
     QTimer* m_autoTimer = nullptr;        // Stage 12: otomatik tema
     GitIgnore* m_gitIgnore = nullptr;

@@ -36,11 +36,18 @@ public:
 
     // Giden: belge metni değişti (yerel diff → yayın)
     void publishText(const QString& newText);
+    // Aktif dosya değişti: birleştirme tabanını o dosyaya sıfırla.
+    void setAktifDosya(const QString& yol, const QString& text);
+    // Geçerli tabanı eşlere gönder (dosya değişiminde).
+    void syncGonder();
     void setBaseText(const QString& text); // rev sıfırla (dosya açılışı)
     void publishCursor(int line, int col);
     void publishTerm(const QString& chunk); // terminal yayını (host)
     // Depo işbirliği: aktif dosyanın köke göreli yolu eşlere duyurulur.
     void publishDosya(const QString& yol);
+    // Dosya kilidi: ayni dosyada ayni anda yazmayi onlemek icin isaret.
+    void publishKilit(const QString& yol, bool acik);
+    QString kilitleyen(const QString& yol) const { return m_kilitler.value(yol); }
     // Kökteki dosyaların göreli listesini yayınla (ev sahibi).
     void publishDosyaListesi(const QStringList& ogeler, const QString& kok);
     // Eşten listeyi ister (bağlanınca).
@@ -56,6 +63,7 @@ signals:
     void cursorsChanged();
     void termChunk(const QString& user, const QString& chunk);
     void dosyaPaylasildi(const QString& yol);
+    void kilitDegisti(const QString& yol, const QString& kullanici, bool acik);
     void dosyaListesi(const QStringList& ogeler, const QString& kok);
     void dosyaIstendi(const QString& yol);
     void dosyaIcerik(const QString& yol, const QString& icerik);
@@ -80,7 +88,9 @@ private:
     bool m_active = false;
     int m_rev = 0;
     QString m_base; // son mutabık metin
+    QString m_aktifYol; // ortak düzenlenen dosyanın köke göreli yolu
     QMap<QString, QPair<int, int>> m_cursors;
+    QMap<QString, QString> m_kilitler; // yol -> kullanici
     QWebSocketServer* m_server = nullptr;
     QList<QWebSocket*> m_socks;
     QMap<QWebSocket*, QString> m_sockUser; // Stage 49: ani kopuşta hayalet temizliği

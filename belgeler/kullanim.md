@@ -6,6 +6,7 @@ Hafif, yerel ve hızlı kod editörü. Temel akışlar:
 - İlk açılışta sihirbaz: dil, tema, kısayol profili, yazı boyutu.
 - `Ctrl+P` hızlı aç, `Ctrl+Shift+P` komut paleti, `Ctrl+Shift+F` projede ara.
 - Karşılama ekranı: Klasör Aç / Yeni Dosya (`Ctrl+N`, dil sorar) / Hızlı Aç.
+- Yeni dosya 24 dili tanır; Zig, Lua, Elixir ve Dart de listede.
 
 ## Düzenleyici
 - Çoklu imleç: `Alt+tık`, `Ctrl+D` (sonraki eşleşme), `Ctrl+Shift+L` (satır sonları).

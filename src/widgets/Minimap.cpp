@@ -1,5 +1,6 @@
 #include "Minimap.h"
 #include "../core/ThemeManager.h"
+#include <QAbstractTextDocumentLayout>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPlainTextEdit>
@@ -240,9 +241,10 @@ void Minimap::scrollToLine(int line0) {
     if (!m_editor || line0 < 0) return;
     QTextBlock b = m_editor->document()->findBlockByNumber(line0);
     if (!b.isValid()) return;
-    const int y = m_editor->cursorRect(QTextCursor(b)).top();
+    // cursorRect yalnizca gorunur alan icin anlamlidir; belge koordinati kullan.
+    const QRectF r = m_editor->document()->documentLayout()->blockBoundingRect(b);
     auto* sb = m_editor->verticalScrollBar();
-    sb->setValue(y - sb->pageStep() / 2);
+    sb->setValue(int(r.top()) - sb->pageStep() / 2);
 }
 
 void Minimap::resizeEvent(QResizeEvent* e) {

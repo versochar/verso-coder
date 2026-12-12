@@ -72,6 +72,26 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         openFile(tam);
         toast(0, "Eşten alındı: " + rel);
     });
+    connect(m_collabCtl, &CollabController::kilitDegisti, this,
+            [this](const QString& yol, const QString& kullanici, bool acik) {
+        toast(acik ? 2 : 0, (acik ? "🔒 " + kullanici + " kilitledi: " : "Kilit açıldı: ") + yol);
+        const bool benim = kullanici == m_collabCtl->kullaniciAdi();
+        for (CodeEditor* ed : allEditors()) {
+            if (m_root.isEmpty() || ed->filePath().isEmpty()) continue;
+            if (QDir(m_root).relativeFilePath(ed->filePath()) != yol) continue;
+            if (acik && !benim && !ed->isReadOnly()) {
+                ed->setReadOnly(true);
+                m_kilitSaltOkunur.insert(yol);
+            } else if (!acik && m_kilitSaltOkunur.contains(yol)) {
+                ed->setReadOnly(false);
+                m_kilitSaltOkunur.remove(yol);
+            }
+        }
+    });
+    connect(m_collabCtl, &CollabController::cakismaUyarisi, this, [this](const QString& dosya) {
+        toast(2, "Çakışma: uzak düzenleme uygulandı; yerel kopya .yerel-yedek olarak saklandı — " +
+                     QFileInfo(dosya).fileName());
+    });
     connect(m_collabCtl, &CollabController::dosyaGeldi, this, [this](const QString& rel) {
         if (rel.isEmpty() || m_root.isEmpty()) return;
         PathGuard koruma(m_root);
@@ -184,6 +204,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     mkAct("collab.join", "Birlikte Çalış: Oturuma Katıl", [this]() { m_collabCtl->join(); });
     mkAct("collab.leave", "Birlikte Çalış: Ayrıl", [this]() { m_collabCtl->leave(); });
     mkAct("collab.files", "Birlikte Çalış: Depo Dosyaları", [this]() { m_collabCtl->istekListe(); });
+    mkAct("collab.kilit", "Birlikte Çalış: Dosya Kilidi (aç/kapa)", [this]() { m_collabCtl->kilitDegistir(); });
     mkAct("git.tags", "Etiketler", [this]() { runCommand("git.tags"); });
     mkAct("git.worktree", "Çalışma Ağaçları...", [this]() { runCommand("git.worktree"); });
     mkAct("term.find", "Terminalde Bul", [this]() { runCommand("term.find"); });
@@ -1498,6 +1519,7 @@ bool MainWindow::dispatchCmd2(const QString& id) {
     else if (id == "file.pluginsDir") openPluginsDir();
     else if (id == "view.plugins") showSidePanel(7);
     else if (id == "view.perfReport") showPerfReport();
+    else if (id == "collab.kilit") m_collabCtl->kilitDegistir();
     else if (id == "file.factoryReset") factoryReset();
     else if (id.startsWith("plugin.")) {
         if (m_pluginViews.contains(id)) showPluginView(id);

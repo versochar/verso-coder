@@ -63,6 +63,8 @@ CollabSession* CollabController::session() {
             if (!f.open(QIODevice::ReadOnly)) return;
             m_session->gonderDosya(yol, QString::fromUtf8(f.read(512 * 1024)));
         });
+        connect(m_session, &CollabSession::kilitDegisti, this,
+                &CollabController::kilitDegisti);
         connect(m_session, &CollabSession::dosyaIcerik, this,
                 [this](const QString& yol, const QString& icerik) {
             emit dosyaIcerik(yol, icerik);
@@ -226,6 +228,20 @@ void CollabController::istekListe() {
     if (m_session) m_session->istekListe();
 }
 
+QString CollabController::kullaniciAdi() const {
+    return m_session ? m_session->userName() : QString();
+}
+
+void CollabController::kilitDegistir() {
+    if (!isActive() || !m_ui.currentFilePath || !m_ui.root) return;
+    const QString rel = QDir(m_ui.root()).relativeFilePath(m_ui.currentFilePath());
+    if (rel.isEmpty() || rel.startsWith("..")) return;
+    const QString sahip = m_session->kilitleyen(rel);
+    if (sahip.isEmpty()) m_session->publishKilit(rel, true);
+    else if (sahip == m_session->userName()) m_session->publishKilit(rel, false);
+    else m_ui.toast(2, "Dosya kilitli: " + sahip);
+}
+
 void CollabController::istekDosya(const QString& yol) {
     if (m_session) m_session->istekDosya(yol);
 }
@@ -236,7 +252,13 @@ void CollabController::paylasDosya() {
     const QString kok = m_ui.root();
     if (yol.isEmpty() || kok.isEmpty()) return;
     const QString rel = QDir(kok).relativeFilePath(yol);
-    if (!rel.isEmpty() && !rel.startsWith("..")) m_session->publishDosya(rel);
+    if (rel.isEmpty() || rel.startsWith("..")) return;
+    // Dosya değişti: birleştirme tabanını yeni dosyaya sıfırla, sonra duyur.
+    CodeEditor* e = m_ui.currentEditor();
+    if (!e) return;
+    m_session->setAktifDosya(rel, e->toPlainText());
+    m_session->publishDosya(rel);
+    m_session->syncGonder();
 }
 
 void CollabController::publishEdit() {

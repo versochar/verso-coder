@@ -27,6 +27,7 @@ sudo pacman -Sy verso-coder
 - Çoklu imleç, kod katlama, snippet'ler, akıllı seçim, hunk bazlı diff
 - Büyük dosya kipi (2 MB üstü renksiz, 8 MB üstü salt-okunur)
 - Komut paleti (`Ctrl+Shift+P`), hızlı dosya açma (`Ctrl+P`), Zen modu (F11)
+- 24 dil için uzantı ve yeni dosya iskeleti (Zig, Lua, Elixir ve Dart dahil); LSP sunucusu olan dillerde tanıma, tamamlama ve yeniden adlandırma
 - Sade durum çubuğu: ikincil çipler tek bir `⋯` menüsünde (isteğe bağlı)
 - 10+ tema, tema galerisi, AI ile tema üretme, renk körü modları, yüksek kontrast teması
 - Türkçe/İngilizce arayüz, ilk-çalıştırma sihirbazı

@@ -99,6 +99,7 @@ void CollabSession::leave() {
     m_role.clear();
     m_pendingUser.clear();
     m_cursors.clear();
+    m_kilitler.clear();
     m_key.clear(); // oturum bitince anahtar düşer
     m_warned.clear();
     if (was) emit activeChanged(false);
@@ -109,13 +110,27 @@ void CollabSession::setBaseText(const QString& text) {
     m_rev = 0;
 }
 
+void CollabSession::setAktifDosya(const QString& yol, const QString& text) {
+    m_aktifYol = yol;
+    m_base = text;
+    m_rev = 0;
+}
+
+void CollabSession::syncGonder() {
+    if (!m_active) return;
+    broadcast({{"t", "sync"}, {"text", m_base.left(1000000)},
+               {"rev", m_rev}, {"yol", m_aktifYol}});
+}
+
 void CollabSession::publishText(const QString& newText) {
     if (!m_active || newText == m_base) return;
     const auto ops = CollabMerge::diff(m_base, newText);
     if (ops.isEmpty()) return;
     m_base = newText;
     ++m_rev;
-    broadcast(CollabMerge::makeEdit(m_user, m_rev - 1, ops));
+    QJsonObject msg = CollabMerge::makeEdit(m_user, m_rev - 1, ops);
+    msg["yol"] = m_aktifYol; // eski dosyadan gelen islem yeni dosyaya karismasin
+    broadcast(msg);
 }
 
 void CollabSession::publishCursor(int line, int col) {
@@ -131,6 +146,11 @@ void CollabSession::publishTerm(const QString& chunk) {
 void CollabSession::publishDosya(const QString& yol) {
     if (!m_active || yol.isEmpty()) return;
     broadcast(CollabMerge::makeDosya(m_user, yol, m_rev));
+}
+
+void CollabSession::publishKilit(const QString& yol, bool acik) {
+    if (!m_active || yol.isEmpty()) return;
+    broadcast({{"t", "kilit"}, {"user", m_user}, {"yol", yol.left(4096)}, {"acik", acik}});
 }
 
 void CollabSession::publishDosyaListesi(const QStringList& ogeler, const QString& kok) {
@@ -187,7 +207,8 @@ void CollabSession::onNewConnection() {
     // Yeni eşe güncel durumu gönder
     sendTo(s, QJsonObject{{"t", "sync"},
                           {"text", m_base.left(1000000)},
-                          {"rev", m_rev}});
+                          {"rev", m_rev},
+                          {"yol", m_aktifYol}});
 }
 
 void CollabSession::onTextMessage(const QString& text) {
@@ -275,6 +296,16 @@ void CollabSession::handleMessage(QWebSocket* from, const QJsonObject& msg) {
         if (m_role == "host") broadcast(msg, from); // eşten eşe de ulaşsın
         return;
     }
+    if (t == "kilit") {
+        const QString yol = msg.value("yol").toString();
+        const bool acik = msg.value("acik").toBool();
+        if (yol.isEmpty()) return;
+        if (acik) m_kilitler[yol] = user;
+        else m_kilitler.remove(yol);
+        emit kilitDegisti(yol, user, acik);
+        if (m_role == "host") broadcast(msg, from);
+        return;
+    }
     if (t == "istek") {
         if (m_role == "host") emit fileListRequested(); // ev sahibi yanit verir
         return;
@@ -297,6 +328,10 @@ void CollabSession::handleMessage(QWebSocket* from, const QJsonObject& msg) {
     }
     if (t == "bye") {
         if (m_cursors.remove(user)) emit cursorsChanged();
+        for (auto it = m_kilitler.begin(); it != m_kilitler.end();) {
+            if (it.value() == user) { emit kilitDegisti(it.key(), user, false); it = m_kilitler.erase(it); }
+            else ++it;
+        }
         emit peerLeft(user);
         if (msg.value("why").toString() == "anahtar")
             emit sessionError("Oturum anahtarı uyuşmadı.");
@@ -306,6 +341,8 @@ void CollabSession::handleMessage(QWebSocket* from, const QJsonObject& msg) {
     if (t == "sync") {
         // Eş tarafı: ev sahibinin metnini olduğu gibi al
         if (m_role != "host") {
+            const QString yol = msg.value("yol").toString();
+            if (!yol.isEmpty()) m_aktifYol = yol;
             m_base = msg.value("text").toString();
             m_rev = msg.value("rev").toInt();
             emit textMerged(m_base, "evsahibi");
@@ -313,6 +350,9 @@ void CollabSession::handleMessage(QWebSocket* from, const QJsonObject& msg) {
         return;
     }
     if (t == "edit") {
+        const QString yol = msg.value("yol").toString();
+        // Farklı dosyaya ait gecikmiş islem: yoksay (yanlis tampona yazmaz).
+        if (!yol.isEmpty() && !m_aktifYol.isEmpty() && yol != m_aktifYol) return;
         const int base = msg.value("base").toInt();
         auto ops = CollabMerge::parseOps(msg);
         if (ops.isEmpty()) return;
@@ -327,7 +367,8 @@ void CollabSession::handleMessage(QWebSocket* from, const QJsonObject& msg) {
             if (m_role == "host" && from)
                 sendTo(from, QJsonObject{{"t", "sync"},
                                          {"text", m_base.left(1000000)},
-                                         {"rev", m_rev}});
+                                         {"rev", m_rev},
+                                         {"yol", m_aktifYol}});
         }
         if (m_role == "host") broadcast(msg, from);
         return;
