@@ -40,6 +40,8 @@ CollabSession* CollabController::session() {
         connect(m_session, &CollabSession::cursorsChanged, this,
                 &CollabController::renderPeerCursors);
         connect(m_session, &CollabSession::textMerged, this, &CollabController::applyText);
+        connect(m_session, &CollabSession::textMergedYol, this,
+                [this](const QString& t, const QString&, const QString& yol) { applyTextYol(t, yol); });
         connect(m_session, &CollabSession::sessionError, this,
                 [this](const QString& m) { m_ui.toast(2, m); });
         connect(m_session, &CollabSession::activeChanged, this, [this](bool on) {
@@ -184,6 +186,20 @@ void CollabController::renderPeerCursors() {
         }
     }
     e->setExtraSelections(sel);
+}
+
+void CollabController::applyTextYol(const QString& text, const QString& yol) {
+    if (yol.isEmpty()) { applyText(text); return; }
+    if (m_ui.currentFilePath && m_ui.root) {
+        const QString rel = QDir(m_ui.root()).relativeFilePath(m_ui.currentFilePath());
+        if (rel == yol) { applyText(text); return; }
+    }
+    // Aktif olmayan dosya: diske guvenli yaz, acik degilse acma.
+    if (m_ui.writeFile && m_ui.root) {
+        const QString tam = QDir(m_ui.root()).filePath(yol);
+        if (m_ui.writeFile(tam, text)) m_ui.toast(0, "Güncellendi: " + yol);
+        else m_ui.toast(2, "Yazılamadı: " + yol);
+    }
 }
 
 void CollabController::applyText(const QString& text) {

@@ -38,6 +38,8 @@ public:
     void publishText(const QString& newText);
     // Aktif dosya değişti: birleştirme tabanını o dosyaya sıfırla.
     void setAktifDosya(const QString& yol, const QString& text);
+    // Çok dosyalı işbirliği: herhangi bir dosyanın içeriğini eşlere gönderir.
+    void publishIcerik(const QString& yol, const QString& text);
     // Geçerli tabanı eşlere gönder (dosya değişiminde).
     void syncGonder();
     void setBaseText(const QString& text); // rev sıfırla (dosya açılışı)
@@ -60,6 +62,7 @@ public:
 signals:
     void activeChanged(bool on);
     void textMerged(const QString& text, const QString& fromUser);
+    void textMergedYol(const QString& text, const QString& fromUser, const QString& yol);
     void cursorsChanged();
     void termChunk(const QString& user, const QString& chunk);
     void dosyaPaylasildi(const QString& yol);
@@ -89,6 +92,8 @@ private:
     int m_rev = 0;
     QString m_base; // son mutabık metin
     QString m_aktifYol; // ortak düzenlenen dosyanın köke göreli yolu
+    QMap<QString, QString> m_tabanlar; // cok dosyalı: yol -> mutabık metin
+    QMap<QString, int> m_revs;         // yol -> mutabık rev
     QMap<QString, QPair<int, int>> m_cursors;
     QMap<QString, QString> m_kilitler; // yol -> kullanici
     QWebSocketServer* m_server = nullptr;

@@ -108,12 +108,23 @@ void CollabSession::leave() {
 void CollabSession::setBaseText(const QString& text) {
     m_base = text;
     m_rev = 0;
+    m_tabanlar[m_aktifYol] = text;
+    m_revs[m_aktifYol] = 0;
 }
 
 void CollabSession::setAktifDosya(const QString& yol, const QString& text) {
     m_aktifYol = yol;
     m_base = text;
     m_rev = 0;
+    m_tabanlar[yol] = text;
+    m_revs[yol] = 0;
+}
+
+void CollabSession::publishIcerik(const QString& yol, const QString& text) {
+    if (!m_active || yol.isEmpty()) return;
+    m_tabanlar[yol] = text;
+    m_revs[yol] = 0;
+    broadcast({{"t", "sync"}, {"text", text.left(1000000)}, {"rev", 0}, {"yol", yol}});
 }
 
 void CollabSession::syncGonder() {
@@ -123,13 +134,18 @@ void CollabSession::syncGonder() {
 }
 
 void CollabSession::publishText(const QString& newText) {
-    if (!m_active || newText == m_base) return;
-    const auto ops = CollabMerge::diff(m_base, newText);
+    if (!m_active) return;
+    const QString taban = m_tabanlar.value(m_aktifYol, m_base);
+    const int rev = m_revs.value(m_aktifYol, m_rev) + 1;
+    if (newText == taban) return;
+    const auto ops = CollabMerge::diff(taban, newText);
     if (ops.isEmpty()) return;
+    m_tabanlar[m_aktifYol] = newText;
+    m_revs[m_aktifYol] = rev;
     m_base = newText;
-    ++m_rev;
-    QJsonObject msg = CollabMerge::makeEdit(m_user, m_rev - 1, ops);
-    msg["yol"] = m_aktifYol; // eski dosyadan gelen islem yeni dosyaya karismasin
+    m_rev = rev;
+    QJsonObject msg = CollabMerge::makeEdit(m_user, rev - 1, ops);
+    msg["yol"] = m_aktifYol; // hangi dosyaya ait olduğu açık
     broadcast(msg);
 }
 
@@ -339,36 +355,49 @@ void CollabSession::handleMessage(QWebSocket* from, const QJsonObject& msg) {
         return;
     }
     if (t == "sync") {
-        // Eş tarafı: ev sahibinin metnini olduğu gibi al
+        // Eş tarafı: ev sahibinin metnini olduğu gibi al (dosya bazlı)
         if (m_role != "host") {
             const QString yol = msg.value("yol").toString();
-            if (!yol.isEmpty()) m_aktifYol = yol;
-            m_base = msg.value("text").toString();
-            m_rev = msg.value("rev").toInt();
-            emit textMerged(m_base, "evsahibi");
+            const QString metin = msg.value("text").toString();
+            const int rev = msg.value("rev").toInt();
+            m_base = metin; m_rev = rev;
+            if (!yol.isEmpty() || !m_aktifYol.isEmpty()) {
+                const QString anahtar = !yol.isEmpty() ? yol : m_aktifYol;
+                m_tabanlar[anahtar] = metin;
+                m_revs[anahtar] = rev;
+            }
+            if (!yol.isEmpty()) emit textMergedYol(metin, "evsahibi", yol);
+            else emit textMerged(m_base, "evsahibi");
         }
         return;
     }
     if (t == "edit") {
         const QString yol = msg.value("yol").toString();
-        // Farklı dosyaya ait gecikmiş islem: yoksay (yanlis tampona yazmaz).
-        if (!yol.isEmpty() && !m_aktifYol.isEmpty() && yol != m_aktifYol) return;
+        // Dosya alanlı eski istemcileri aktif dosya gibi ele al.
+        // Yol bosken aktif dosya kabul edilir (eski akista testler bunu bekler).
+        const QString hedef = yol.isEmpty() ? m_aktifYol : yol;
         const int base = msg.value("base").toInt();
         auto ops = CollabMerge::parseOps(msg);
         if (ops.isEmpty()) return;
-        if (base == m_rev) {
-            int nr = m_rev;
-            // Yerel işlem yok sayılır (host metni otoriter değil; son-yazan-kazanır)
-            m_base = CollabMerge::apply(m_base, ops, {}, nr);
-            m_rev = nr;
-            emit textMerged(m_base, user);
+        const int beklenen = m_revs.contains(hedef) ? m_revs.value(hedef) : m_rev;
+        if (base == beklenen) {
+            int nr = beklenen;
+            const QString taban = m_tabanlar.value(hedef, m_base);
+            const QString sonuc = CollabMerge::apply(taban, ops, {}, nr);
+            m_tabanlar[hedef] = sonuc;
+            m_revs[hedef] = nr;
+            if (hedef == m_aktifYol) { m_base = sonuc; m_rev = nr; }
+            if (!yol.isEmpty()) emit textMergedYol(sonuc, user, hedef);
+            else emit textMerged(sonuc, user);
         } else {
-            // Rev uyuşmazlığı: tam eşitleme iste (host'a sor ya da yoksay)
-            if (m_role == "host" && from)
+            // Rev uyuşmazlığı: tam eşitlemeyi istek gönderene yolla
+            if (m_role == "host" && from) {
+                const QString taban = m_tabanlar.value(hedef, m_base);
                 sendTo(from, QJsonObject{{"t", "sync"},
-                                         {"text", m_base.left(1000000)},
-                                         {"rev", m_rev},
-                                         {"yol", m_aktifYol}});
+                                         {"text", taban.left(1000000)},
+                                         {"rev", m_revs.value(hedef, m_rev)},
+                                         {"yol", hedef}});
+            }
         }
         if (m_role == "host") broadcast(msg, from);
         return;

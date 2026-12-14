@@ -43,6 +43,7 @@ public:
     // Oturum sinyallerinden gelen isler.
     void renderPeerCursors();
     void applyText(const QString& text);
+    void applyTextYol(const QString& text, const QString& yol);
 
     // Açık dosyanın köke göreli yolunu eşlere duyur (depo işbirliği).
     void paylasDosya();

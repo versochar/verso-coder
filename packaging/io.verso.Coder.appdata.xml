@@ -15,6 +15,9 @@
   </description>
   <launchable type="desktop-id">verso-coder.desktop</launchable>
   <releases>
+    <release version="0.4.1" date="2026-12-14">
+      <description><p>Minimap düzeltmesi; çok dosyalı işbirliği, kilit ve çakışma yedeği; .deb paketi.</p></description>
+    </release>
     <release version="0.4.0" date="2026-12-12">
       <description><p>Zig, Lua, Elixir ve Dart desteği; performans raporu ve eklenti mağazasında arama.</p></description>
     </release>

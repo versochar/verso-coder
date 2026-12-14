@@ -24,6 +24,10 @@ QString AboutInfo::buildInfo() {
 
 QString AboutInfo::changelog() {
     return QString(
+        "0.4.1\n"
+        "  • Minimap atlama düzeltmesi\n"
+        "  • İşbirliği: çok dosya, kilit, çakışma yedeği\n"
+        "  • Debian paketi (.deb) yayınlarda\n"
         "0.4.0\n"
         "  • 4 yeni dil: Zig, Lua, Elixir, Dart\n"
         "  • Performans raporu + eklenti mağazasında arama\n"

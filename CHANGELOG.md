@@ -1,5 +1,10 @@
 # Verso Coder — Değişiklik Günlüğü
 
+## 0.4.1 (2026-12-14)
+- Minimap satır atlama düzeltmesi.
+- İşbirliği: çok dosyalı tabanlar, dosya kilidi, çakışmada yerel yedek.
+- Debian paketi (.deb) yayın varlığına eklendi.
+
 ## 0.4.0 (2026-12-12)
 - 4 yeni dil: Zig, Lua, Elixir, Dart (iskelet, uzantı ve yorum öneki).
 - Performans raporu: başlangıç işaretleri, toplam ve yavaş eklenti yükleme süreleri.
