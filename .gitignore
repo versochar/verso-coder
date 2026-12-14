@@ -13,3 +13,5 @@ build-pkg/
 /build-dbg/
 /build-asan/
 /build-deb/
+build-dir/
+.flatpak-builder/

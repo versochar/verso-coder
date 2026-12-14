@@ -18,6 +18,7 @@ sudo pacman -Sy verso-coder
 - **Linux:** yukarıdaki depo ya da [releases](https://github.com/versochar/verso-coder/releases) sayfasından AppImage (çift tıkla çalışır).
 - **Windows/macOS:** releases sayfasından zip/dmg.
 - **Kaynaktan:** `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j && ./build/verso-coder`
+- **Flatpak (yerel):** `flatpak-builder --force-clean --install-deps-from=flathub build-dir packaging/flatpak/io.verso.Coder.yml && flatpak-builder --user --install --force-clean build-dir packaging/flatpak/io.verso.Coder.yml` → `flatpak run io.verso.Coder`
 - **Debian paketi (.deb):** `cmake -S . -B build-deb -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr && cmake --build build-deb --target verso-coder -j && cpack --config build-deb/CPackConfig.cmake -B build-deb` → `build-deb/verso-coder_<sürüm>_<mimari>.deb`; kurulum: `sudo apt install ./build-deb/verso-coder_*.deb`
 - **Taşınabilir kip:** `verso-coder --portable` (ayarlar uygulama yanındaki `verso-data/` klasöründe).
 

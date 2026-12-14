@@ -13,10 +13,7 @@ finish-args:
   - --talk-name=org.freedesktop.Notifications
 modules:
   - name: hunspell
-    buildsystem: simple
-    build-commands:
-      - make -j$FLATPAK_BUILDER_N_JOBS
-      - make DESTDIR=$FLATPAK_DEST install
+    buildsystem: autotools
     sources:
       - type: archive
         url: https://github.com/hunspell/hunspell/releases/download/v1.7.2/hunspell-1.7.2.tar.gz
@@ -30,7 +27,8 @@ modules:
       - type: dir
         path: ../..
     post-install:
-      - install -Dm644 ../packaging/verso-coder.desktop /app/share/applications/io.verso.Coder.desktop
-      - install -Dm644 ../resources/icon.svg /app/share/icons/hicolor/scalable/apps/io.verso.Coder.svg
-      - install -Dm644 ../packaging/io.verso.Coder.appdata.xml /app/share/metainfo/io.verso.Coder.appdata.xml
+      # Flatpak yalniz app-id ile adlandirilmis dosyalari disa aktarir.
+      - cp /app/share/applications/verso-coder.desktop /app/share/applications/io.verso.Coder.desktop
       - sed -i 's/^Icon=.*/Icon=io.verso.Coder/' /app/share/applications/io.verso.Coder.desktop
+      - cp /app/share/icons/hicolor/256x256/apps/verso-coder.png /app/share/icons/hicolor/256x256/apps/io.verso.Coder.png
+      - cp /app/share/icons/hicolor/scalable/apps/verso-coder.svg /app/share/icons/hicolor/scalable/apps/io.verso.Coder.svg

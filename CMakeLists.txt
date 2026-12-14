@@ -908,6 +908,10 @@ install(FILES ${CMAKE_SOURCE_DIR}/LICENSE
 install(FILES ${CMAKE_SOURCE_DIR}/resources/icon.svg
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
         RENAME verso-coder.svg)
+# AppStream/Flatpak icin raster ikon da gerekir (256x256).
+install(FILES ${CMAKE_SOURCE_DIR}/resources/icon.png
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps
+        RENAME verso-coder.png)
 target_compile_definitions(${PROJECT_NAME} PRIVATE VERSO_DATA_DIR="${CMAKE_INSTALL_FULL_DATADIR}/${PROJECT_NAME}")
 install(FILES ${CMAKE_SOURCE_DIR}/packaging/io.verso.Coder.appdata.xml
         DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
